@@ -108,6 +108,17 @@ def stage_lines(j, get_model=False):
     for a, b in needles:
         dx, dy = f'(- {a[0]} {b[0]})', f'(- {a[1]} {b[1]})'
         yield f'(assert (= (* {scale**2} (+ (* {dx} {dx}) (* {dy} {dy}))) 1))'
+    # Endpoint ordering and midpoint ordering only choose segment labels.
+    for a, b in needles:
+        yield f'(assert (<= {a[0]} {b[0]}))'
+    for (a, b), (c, d) in zip(needles, needles[1:]):
+        yield f'(assert (<= (+ {a[0]} {b[0]}) (+ {c[0]} {d[0]})))'
+    if j == 1:
+        yield '; Five half-unit midpoint disks, from paper/five-half-needle-localization.md.'
+        for a, b in needles:
+            tx = f'(- (+ {a[0]} {b[0]}) 1)'
+            ty = f'(- (+ {a[1]} {b[1]}) 1)'
+            yield f'(assert (< (+ (* {tx} {tx}) (* {ty} {ty})) 16384))'
     # Each diagonal projection strictly covers both extreme offsets. For each
     # needle |dx+dy|+|dx-dy| <= 2*length, hence count/scale > 2.
     yield '; Necessary strict width bounds for both square diagonals.'
