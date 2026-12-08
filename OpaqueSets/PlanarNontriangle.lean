@@ -43,7 +43,7 @@ theorem four_contact_angular_finite_bound {K : Set (Space 2)} (x : Fin 4 → Spa
   change W+min e₀ g ≤ totalLen F
   rw [← hl]
   by_cases hdone : W+e₀ ≤ totalLen G
-  · exact (add_le_add_left (min_le_left _ _) _).trans hdone
+  · exact (add_le_add_right (min_le_left _ _) W).trans hdone
   have hmass (i : Fin 4) : 2*η < totalLen (D i) := by
     let E := G.filter fun s => !(P i s)
     have H := segment_filter_partition G (P i)
@@ -98,7 +98,7 @@ theorem four_contact_angular_finite_bound {K : Set (Space 2)} (x : Fin 4 → Spa
   have hconst : g ≤ ((δ*η)^2/(d+2*r))/2 := by
     dsimp [g]
     gcongr <;> linarith
-  exact (add_le_add_left ((min_le_right _ _).trans hconst) W).trans hsave
+  exact (add_le_add_right ((min_le_right _ _).trans hconst) W).trans hsave
 
 /-- A compact planar nontriangle has strictly positive Crofton excess.
 The constant may depend on the body but is independent of the barrier. -/
@@ -169,7 +169,7 @@ theorem nontriangle_angular_finite_gap {K : Set (Space 2)} (hK : IsCompact K)
   · intro i F D E hop hlen hcov hout
     rcases hext i F D E hop hlen hcov hout with h | h
     · exact Or.inl (by linarith [hb' i])
-    · exact Or.inr ((add_le_add_left (he' i) W).trans h)
+    · exact Or.inr ((add_le_add_right (he' i) W).trans h)
 
 /-- An inequality on total lengths of finite opaque lists gives an
 unrestricted Hausdorff barrier-infimum bound for every compact target. -/

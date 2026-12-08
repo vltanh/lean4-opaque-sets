@@ -65,6 +65,7 @@ private theorem maximal_inscribed_disk {K : Set (Space 2)} (hK : FullBody K) :
   have he (x : Space 2) : A x = w.2 x := DFunLike.congr_fun hcoe x
   refine ⟨A,w.1,?_,?_⟩
   · rintro _ ⟨x,hx,rfl⟩
+    change w.1 + A x ∈ K
     rw [he]
     exact hw x hx
   · intro T q hT
@@ -105,11 +106,12 @@ private theorem normalized_disk_enclosure {Q : Set (Space 2)} (hc : Convex ℝ Q
     rw [map_smul,hR,show t • v = x by simp [v,smul_smul,ht.ne']]
     exact hx
   obtain ⟨D,q,hD,hfit⟩ := ellipsoid_of_long_spike hC (hclosed.preimage R.continuous) hB
-    (by change (1:ℝ)+1 < ‖x‖; linarith) hx'
+    (by norm_num; exact hlong) hx'
   have hh := hmax (D.trans R.toLinearEquiv) (R q) (by
     rintro _ ⟨z,hz,rfl⟩
     have h := hfit ⟨z,hz,rfl⟩
-    change R (q+D z) ∈ Q at h
+    change R (q + D z) ∈ Q at h
+    change R q + R (D z) ∈ Q
     simpa only [map_add] using h)
   change |(R.toLinearMap.comp D.toLinearMap).det| ≤ 1 at hh
   rw [LinearMap.det_comp,abs_mul,hdet,one_mul] at hh
@@ -143,8 +145,9 @@ theorem planar_affine_normalization {K : Set (Space 2)} (hK : FullBody K) :
     have h := hmax (T.trans A) (c+A p) (by
       rintro _ ⟨x,hx,rfl⟩
       have hq := hfit ⟨x,hx,rfl⟩
-      change e (p+T x) ∈ K at hq
-      simpa only [he,map_add,add_assoc] using hq)
+      change e (p + T x) ∈ K at hq
+      change c + A p + A (T x) ∈ K
+      simpa only [he, map_add, add_assoc] using hq)
     change |(A.toLinearMap.comp T.toLinearMap).det| ≤ |A.toLinearMap.det| at h
     rw [LinearMap.det_comp,abs_mul] at h
     exact (le_of_mul_le_mul_left (a := |A.toLinearMap.det|) (by simpa only [mul_one] using h)

@@ -94,7 +94,7 @@ theorem triangle_segment_excess_transport {ι : Type*} [Fintype ι] {K : Set (Sp
     linarith
   have h := dualDisk_signed_length_transport c v A hs hmin hall
   simp only [c,v,Fintype.sum_sum_type,Sum.elim_inl,Sum.elim_inr,Fin.sum_univ_three,one_mul] at h
-  change s^3/|A.toLinearMap.det|*((∑ i,‖a i-b i‖)+
+  change s^3/|A.toLinearMap.det| * ((∑ i,‖a i-b i‖)+
     (-(1/2)*‖p-q‖+ -(1/2)*‖q-r‖+ -(1/2)*‖r-p‖)) ≤
     (∑ i,‖A (a i-b i)‖)+
     (-(1/2)*‖A (p-q)‖+ -(1/2)*‖A (q-r)‖+ -(1/2)*‖A (r-p)‖) at h

@@ -78,7 +78,7 @@ theorem compact_convex_frontier_measure {m : ℕ} {K : Set (Space (m+2))}
     obtain ⟨v,hv,rfl⟩ := hcover hy
     rw [← hhome.image_frontier] at hv
     obtain ⟨u,hu,rfl⟩ := hv
-    change u ∈ frontier (T '' unitSolidCone (Space (m+1))) at hu
+    change u ∈ frontier (T.toContinuousLinearEquiv.toHomeomorph '' unitSolidCone (Space (m+1))) at hu
     rw [← T.toContinuousLinearEquiv.toHomeomorph.image_frontier] at hu
     obtain ⟨⟨x,z⟩,hp,rfl⟩ := hu
     obtain ⟨hx,hz | hz⟩ := unitCone_frontier_faces hp

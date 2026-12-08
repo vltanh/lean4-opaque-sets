@@ -13,6 +13,7 @@ open scoped ENNReal BigOperators InnerProductSpace
 
 namespace OpaqueSets
 
+-- BEGIN SHARED DEFINITIONS
 /-- Every line through a point of the target meets the barrier. -/
 def BlocksLines {V : Type*} [AddCommGroup V] [Module ℝ V] (K B : Set V) : Prop :=
   ∀ p ∈ K, ∀ v : V, v ≠ 0 → ∃ t : ℝ, p + t • v ∈ B
@@ -54,13 +55,13 @@ noncomputable def unitVolume (d : ℕ) : ℝ :=
 
 /-- Product of the first m semiaxes in dimension m+2. -/
 noncomputable def longProduct {m : ℕ} (a : Fin (m + 2) → ℝ) : ℝ :=
-  ∏ i : Fin m, a ⟨i.val, by omega⟩
+  ∏ i : Fin m, a (Fin.castLE (Nat.le_add_right m 2) i)
 
 /-- Second-shortest ordered semiaxis. -/
-def penultimate {m : ℕ} (a : Fin (m + 2) → ℝ) : ℝ := a ⟨m, by omega⟩
+def penultimate {m : ℕ} (a : Fin (m + 2) → ℝ) : ℝ := a (Fin.last m).castSucc
 
 /-- Shortest ordered semiaxis. -/
-def shortest {m : ℕ} (a : Fin (m + 2) → ℝ) : ℝ := a ⟨m + 1, by omega⟩
+def shortest {m : ℕ} (a : Fin (m + 2) → ℝ) : ℝ := a (Fin.last (m + 1))
 
 /-- John-axis scale of the additive excess. -/
 noncomputable def shape {m : ℕ} (a : Fin (m + 2) → ℝ) : ℝ :=
@@ -86,7 +87,7 @@ def SharpLowerClaim : Prop :=
       hmeasure (m+1) (frontier K) / 2 +
         ENNReal.ofReal (coefficient m (1 / 10^700) * shape a) ≤ barrierInf K
 
-/-- The unconditional UPPER target for every prescribed axis list. The construction below supplies its proof. -/
+/-- The upper bound attained by an affine cone for each prescribed axis list. -/
 def MatchingConeClaim : Prop :=
   ∀ m : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ a : Fin (m+2) → ℝ,
     Antitone a → (∀ i, 0 < a i) →
@@ -199,6 +200,7 @@ def coneAxialEllipsoid (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (r h d : ℝ) : Set (E × ℝ) :=
   (fun p : E × ℝ => (r • p.1, d + h*p.2)) ''
     {p : E × ℝ | ‖p.1‖^2 + p.2^2 ≤ 1}
+-- END SHARED DEFINITIONS
 
 namespace Palomar
 

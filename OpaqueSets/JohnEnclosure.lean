@@ -40,7 +40,9 @@ theorem john_enclosure_of_maximality {k : ℕ} {K : Set (Space (k+1))} (hK : Ful
   let X := A.symm (U (x-c))
   let t := ‖X‖
   have ht' : (k:ℝ)+1 < t := ht
-  have ht0 : 0<t := by have : 0≤(k:ℝ) := by positivity; linarith
+  have ht0 : 0<t := by
+    have hk : 0 ≤ (k : ℝ) := Nat.cast_nonneg k
+    linarith
   let v := t⁻¹ • X
   have hv : ‖v‖=1 := by
     change ‖t⁻¹ • X‖=1

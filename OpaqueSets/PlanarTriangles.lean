@@ -51,11 +51,6 @@ theorem affineBasis_hull_transport {I V : Type*} [AddCommGroup V] [Module ℝ V]
       e.toAffineMap.image_convexHull _
     _ = _ := congrArg (convexHull ℝ) hvertices
 
-/-- Planar Jones deficit for the same all-line barrier infimum and Euclidean
-Hausdorff perimeter used in the all-dimensional target. -/
-noncomputable def planarJonesGap (K : Set (Space 2)) : ℝ :=
-  (barrierInf K).toReal - (hmeasure 1).real (frontier K) / 2
-
 /-- A positive gap for one triangle and the nontriangle bound imply positivity
 for every full-dimensional planar body, given positive affine transport on the
 chosen triangle. Izumi supplies the reference gap when the basis vertices form

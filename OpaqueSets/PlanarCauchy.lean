@@ -38,8 +38,15 @@ theorem flat_line_model (F : Set (Space 2)) (hm : MeasurableSet F)
     let t := -(u 1)*z 0+u 0*z 1
     have hx : g t = z := by
       ext i
-      fin_cases i <;> simp only [g,t,v,PiLp.add_apply,PiLp.smul_apply,smul_eq_mul,mkE2_zero,
-        mkE2_one,← hu'] <;> nlinarith only [h2,congrArg (fun x : ℝ => x*z 0) h2,congrArg (fun x : ℝ => x*z 1) h2]
+      fin_cases i
+      · change b * u 0 + t * (-(u 1)) = z 0
+        rw [← hu']
+        dsimp only [t]
+        linear_combination (z 0) * h2
+      · change b * u 1 + t * u 0 = z 1
+        rw [← hu']
+        dsimp only [t]
+        linear_combination (z 1) * h2
     exact ⟨t,show g t ∈ F by rw [hx]; exact hz,hx⟩
   have hvol : volume D = hmeasure 1 F := by
     rw [← he,hg.euclideanHausdorffMeasure_image]
@@ -84,8 +91,9 @@ theorem flat_shadow_mass (F : Set (Space 2)) (hm : MeasurableSet F)
   · simp only [hval]
     exact (ENNReal.measurable_ofReal.comp (measurable_seg_projLen s)).mul measurable_const
   · simp only [hval]
-    rw [lintegral_mul_const _ (ENNReal.measurable_ofReal.comp (measurable_seg_projLen s)),
-      lintegral_seg_projLen,hlen,mul_one,hvol]
+    have hm' : Measurable (fun α => ENNReal.ofReal (s.projLen α)) :=
+      ENNReal.measurable_ofReal.comp (measurable_seg_projLen s)
+    rw [lintegral_mul_const _ hm', lintegral_seg_projLen, hlen, mul_one, hvol]
     norm_num
 
 theorem angular_overlap_bound {n : ℕ} {K : Set (Space 2)} (hK : FullBody K)

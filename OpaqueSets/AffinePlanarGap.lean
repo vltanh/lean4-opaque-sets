@@ -27,18 +27,23 @@ private theorem infimum_le_segment_sum {ι : Type*} [Fintype ι] (a b : ι → S
     {K : Set (Space 2)} (hop : BlocksLines K (⋃ i,segment ℝ (a i) (b i))) :
     (barrierInf K).toReal ≤ ∑ i,dist (a i) (b i) := by
   let J i := segment ℝ (a i) (b i)
-  have hf i : hmeasure 1 (J i) ≠ ∞ := by rw [J,hmeasure_segment]; exact edist_ne_top _ _
+  have hf i : hmeasure 1 (J i) ≠ ∞ := by
+    change hmeasure 1 (segment ℝ (a i) (b i)) ≠ ∞
+    rw [hmeasure_segment]
+    exact edist_ne_top _ _
   have hr i : Rectifiable 1 (J i) := by
     have hc : IsCompact (J i) := by
-      rw [J,segment_eq_image_lineMap]
+      change IsCompact (segment ℝ (a i) (b i))
+      rw [segment_eq_image_lineMap]
       exact isCompact_Icc.image AffineMap.lineMap_continuous
-    exact rectifiable_plane_section_of_compact_convex hc (convex_segment _ _ _)
+    have hrect := rectifiable_plane_section_of_compact_convex hc (convex_segment (a i) (b i))
       (AffineIsometryEquiv.refl ℝ (Space 2)).toAffineIsometry (hf i)
+    exact hrect
   have hl := (barrierInf_le_measure (Rectifiable.iUnion hr) hop).trans
     (measure_iUnion_fintype_le (hmeasure 1) J)
   have h := ENNReal.toReal_mono (ENNReal.sum_ne_top.mpr (fun i _ => hf i)) hl
-  simpa only [ENNReal.toReal_sum (fun i _ => hf i),J,hmeasure_segment,edist_dist,
-    ENNReal.toReal_ofReal dist_nonneg] using h
+  rw [ENNReal.toReal_sum (fun i _ => hf i)] at h
+  simpa only [J, hmeasure_segment, edist_dist, ENNReal.toReal_ofReal dist_nonneg] using h
 
 private theorem affine_polygon_limit {ι : Type*} [Fintype ι] {K : Set (Space 2)} (hK : FullBody K)
     (e : Space 2 ≃ᵃ[ℝ] Space 2) (a b : ι → Space 2)
@@ -46,8 +51,8 @@ private theorem affine_polygon_limit {ι : Type*} [Fintype ι] {K : Set (Space 2
     (hmin : ∀ x, ‖(planarAdjoint e.linear).symm x‖ ≤ s⁻¹*‖x‖) :
     (s^3/|e.linear.toLinearMap.det|)*planarJonesGap K + (hmeasure 1).real (frontier (e '' K))/2 ≤
       ∑ i,dist (a i) (b i) := by
-  let λ₀ := s^3/|e.linear.toLinearMap.det|
-  have hλ : 0≤λ₀ := by dsimp [λ₀]; positivity
+  let factor := s^3/|e.linear.toLinearMap.det|
+  have hfactor : 0 ≤ factor := by dsimp [factor]; positivity
   let a' i := e.symm (a i)
   let b' i := e.symm (b i)
   have hop' := pullback_segment_opacity e a b hop
@@ -55,7 +60,7 @@ private theorem affine_polygon_limit {ι : Type*} [Fintype ι] {K : Set (Space 2
   obtain ⟨c,hc⟩ := hK.2.2
   let S := (hmeasure 1).real (frontier (e '' K))
   have hstep (t : ℝ) (ht : 0<t) (ht1 : t<1) :
-      λ₀*planarJonesGap K+t*S/2 ≤ ∑ i,dist (a i) (b i) := by
+      factor*planarJonesGap K+t*S/2 ≤ ∑ i,dist (a i) (b i) := by
     obtain ⟨V,hsml,hbig⟩ := polytope_at_center hK c hc t ht ht1
     let P := convexHull ℝ (V : Set (Space 2))
     have hP := fullBody_of_contracted_subset hK V c ht hsml
@@ -64,8 +69,8 @@ private theorem affine_polygon_limit {ι : Type*} [Fintype ι] {K : Set (Space 2
     simp only [a',b',e.apply_symm_apply] at hp
     have hsurf := ENNReal.toReal_mono (fullBody_surface_finite (m:=0) hK)
       (hmeasure_frontier_mono 1 hP.1 (hP.2.2.mono interior_subset) hP.2.1 hK.1 hbig)
-    have hg : λ₀*planarJonesGap K ≤ λ₀*((∑ i,dist (a' i) (b' i))-(hmeasure 1).real (frontier P)/2) := by
-      apply mul_le_mul_of_nonneg_left _ hλ
+    have hg : factor*planarJonesGap K ≤ factor*((∑ i,dist (a' i) (b' i))-(hmeasure 1).real (frontier P)/2) := by
+      apply mul_le_mul_of_nonneg_left _ hfactor
       change (barrierInf K).toReal - (hmeasure 1).real (frontier K)/2 ≤ _
       change (hmeasure 1).real (frontier P) ≤ (hmeasure 1).real (frontier K) at hsurf
       linarith
@@ -73,19 +78,24 @@ private theorem affine_polygon_limit {ι : Type*} [Fintype ι] {K : Set (Space 2
       rintro _ ⟨_,⟨x,hx,rfl⟩,rfl⟩
       refine ⟨_,hsml ⟨x,hx,rfl⟩,?_⟩
       change e (t • (x -ᵥ c) +ᵥ c) = t • (e x -ᵥ e c) +ᵥ e c
-      rw [e.map_vadd,map_smul,e.toAffineMap.linear_apply_vsub]
+      rw [e.map_vadd, map_smul]
+      have hsub : e.linear (x -ᵥ c) = e x -ᵥ e c :=
+        e.toAffineMap.linear_apply_vsub x c
+      rw [hsub]
     have hh := contracted_surface (m:=0) (fullBody_affine_image e hK) (fullBody_affine_image e hP)
       (e c) ht him
     have hscaled : t*S ≤ (hmeasure 1).real (frontier (e '' P)) := by
       simpa only [Nat.zero_add,pow_one,S] using hh
-    change λ₀*((∑ i,dist (a' i) (b' i))-(hmeasure 1).real (frontier P)/2) ≤ _ at hp
+    change factor*((∑ i,dist (a' i) (b' i))-(hmeasure 1).real (frontier P)/2) ≤ _ at hp
     linarith only [hg,hp,hscaled]
-  have hlim : Tendsto (fun t : ℝ => λ₀*planarJonesGap K+t*S/2) (𝓝[<] 1)
-      (𝓝 (λ₀*planarJonesGap K+S/2)) := by
-    have hc' : Continuous (fun t : ℝ => λ₀*planarJonesGap K+t*S/2) := by fun_prop
-    simpa only [one_mul] using
-      (hc'.continuousAt.continuousWithinAt :
-        ContinuousWithinAt (fun t : ℝ => λ₀*planarJonesGap K+t*S/2) (Iio 1) 1)
+  have hlim : Tendsto (fun t : ℝ => factor*planarJonesGap K+t*S/2) (𝓝[<] 1)
+      (𝓝 (factor*planarJonesGap K+S/2)) := by
+    have hc' : Continuous (fun t : ℝ => factor*planarJonesGap K+t*S/2) := by fun_prop
+    have hl := (hc'.continuousAt (x := (1 : ℝ))).tendsto.mono_left
+      (nhdsWithin_le_nhds (s := Iio (1 : ℝ)))
+    change Tendsto (fun t : ℝ => factor * planarJonesGap K + t * S / 2) (𝓝[<] 1)
+      (𝓝 (factor * planarJonesGap K + 1 * S / 2)) at hl
+    simpa only [one_mul] using hl
   apply le_of_tendsto hlim
   filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds
     (lt_mem_nhds (show (0:ℝ)<1 by norm_num))] with t ht hp

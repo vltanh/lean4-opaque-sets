@@ -84,7 +84,8 @@ theorem norm_baseEquiv_symm_le {m : ℕ} (a : Fin (m+2) → ℝ) (ha : ∀ i, 0 
     exact inv_anti₀ (ha _) (hord (Fin.le_last i))
   have h := (diagonalMap_lipschitz (fun i => (a i)⁻¹) M hbound).dist_le_mul x 0
   have hz : diagonalMap (fun i => (a i)⁻¹) 0 = 0 := by ext; simp
-  simpa only [hz,dist_zero_right] using h
+  change ‖diagonalMap (fun i => (a i)⁻¹) x‖ ≤ (M : ℝ) * ‖x‖
+  simpa only [hz, dist_zero_right] using h
 
 /-- A disk in the physical section. Its center comes from the minimum-norm lift
 of the offset, and its radius is attained even at a tangent offset. -/
@@ -120,8 +121,9 @@ theorem haarSection_disk {m : ℕ} {K : Set (Space (m+2))} (a : Fin (m+2) → �
     have hh := norm_baseEquiv_symm_le a ha hord ((haarFrameCoordinates Q).symm (frameJoin 0 (z-p)))
     have hj : ‖frameJoin (0 : Space m) (z-p)‖ = ‖z-p‖ := (planeInclusion m).norm_map _
     rw [LinearIsometryEquiv.norm_map, hj] at hh
-    exact hh.trans (by simpa [← mul_assoc,hs.ne'] using mul_le_mul_of_nonneg_left hw
-      (inv_nonneg.mpr hs.le))
+    have hb := mul_le_mul_of_nonneg_left hw (inv_nonneg.mpr hs.le)
+    rw [← mul_assoc, inv_mul_cancel₀ hs.ne', one_mul] at hb
+    exact hh.trans hb
   have hp := G.pythagoras y v hv
   have hr : 0 ≤ 1-‖G.gauge y‖^2 := by
     have hle := pow_le_pow_left₀ (norm_nonneg _) hy 2

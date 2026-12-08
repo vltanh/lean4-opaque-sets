@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import OpaqueSets.Defs
 
 /-!
 # Affine transport of the planar line-incidence excess
@@ -48,9 +48,6 @@ theorem lineJacobianBound {s S q det : ℝ} (hs : 0 < s) (hS : 0 < S)
       apply one_div_le_one_div_of_le (by positivity)
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hq.le hmax 3) (by positivity)
 
-/-- The positive density of Euclidean lines in slope and intercept coordinates. -/
-noncomputable def slopeWeight (m : ℝ) : ℝ := 1 / ((1 + m^2) * Real.sqrt (1 + m^2))
-
 /-- Product of the angular derivative and the intercept derivative. -/
 theorem slopeWeight_derivatives (m b : ℝ) :
     HasDerivAt Real.arctan (1 / (1 + m^2)) m ∧
@@ -66,10 +63,6 @@ private theorem slopeWeight_contract {r : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1) (m
   have hb : 1 + (r*m)^2 ≤ 1 + m^2 := by linarith
   apply one_div_le_one_div_of_le (by positivity : 0 < (1 + (r*m)^2) * Real.sqrt (1 + (r*m)^2))
   exact mul_le_mul hb (Real.sqrt_le_sqrt hb) (Real.sqrt_nonneg _) (by positivity)
-
-/-- Slope-chart mass for a nonnegative line score, allowing infinite values. -/
-noncomputable def lineMass (f : ℝ → ℝ → ℝ≥0∞) : ℝ≥0∞ :=
-  ∫⁻ m : ℝ, ENNReal.ofReal (slopeWeight m) * ∫⁻ b : ℝ, f m b
 
 private theorem scaleLowerIntegral (g : ℝ → ℝ≥0∞) {a : ℝ} (ha : 0 < a) :
     (∫⁻ y : ℝ, g y) = ENNReal.ofReal a * ∫⁻ x : ℝ, g (a*x) := by
@@ -113,12 +106,6 @@ theorem lineMass_stretch {s S : ℝ} (hs : 0 < s) (horder : s ≤ S)
   intro m
   exact mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal (slopeWeight_contract hr.le hr1 m)) bot_le
 
-/-- Slope-chart affine lines. -/
-def slopeLine (m b : ℝ) : Set (ℝ × ℝ) := {p | p.1 + m*p.2 = b}
-
-/-- Stretch of the two coordinate axes. -/
-noncomputable def stretchPoint (s S : ℝ) (p : ℝ × ℝ) : ℝ × ℝ := (s*p.1,S*p.2)
-
 private theorem stretch_injective {s S : ℝ} (hs : s ≠ 0) (hS : S ≠ 0) :
     Function.Injective (stretchPoint s S) := by
   intro p q h
@@ -141,13 +128,6 @@ private theorem stretch_intersection {s S : ℝ} (hs : s ≠ 0) (hS : S ≠ 0)
     exact ⟨q, ⟨hq,(stretch_mem_line hs hS q m b).mp hline⟩,rfl⟩
   · rintro ⟨q,⟨hq,hline⟩,rfl⟩
     exact ⟨⟨q,hq,rfl⟩,(stretch_mem_line hs hS q m b).mpr hline⟩
-
-/-- Intersection count minus the indicator that the target meets the line,
-using truncated subtraction. For an opaque barrier all differences are
-nonnegative and truncation has no effect. Infinite counts stay infinite. -/
-noncomputable def incidenceExcess (K B : Set (ℝ × ℝ)) (m b : ℝ) : ℝ≥0∞ := by
-  classical
-  exact ((B ∩ slopeLine m b).encard : ℝ≥0∞) - (if (K ∩ slopeLine m b).Nonempty then 1 else 0)
 
 /-- Concrete affine transport of incidence excess for *any* two planar sets.
 No assumption of finite multiplicity, measurability or rectifiability occurs. -/

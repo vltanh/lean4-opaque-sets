@@ -139,9 +139,13 @@ theorem hyperplane_section_data {m : ℕ} (ν : Space (m+2)) (hν : ‖ν‖=1)
       ext z
       constructor
       · rintro ⟨⟨x,hx,rfl⟩,hy⟩
-        exact ⟨x,⟨hx,by simpa only [S,offset_switch] using hy⟩,rfl⟩
+        refine ⟨x, ⟨hx, ?_⟩, rfl⟩
+        have hOff : faceOffset m (S x) = faceOffset m x := offset_switch (m := m) x
+        exact hOff.symm.trans (show faceOffset m (S x) = y from hy)
       · rintro ⟨x,⟨hx,hy⟩,rfl⟩
-        exact ⟨⟨x,hx,rfl⟩,by simpa only [S,offset_switch] using hy⟩
+        refine ⟨⟨x, hx, rfl⟩, ?_⟩
+        have hOff : faceOffset m (S x) = faceOffset m x := offset_switch (m := m) x
+        exact hOff.trans (show faceOffset m x = y from hy)
     have hlen : planeNormalLength (S ν) = planeNormalLength ν := by
       simp only [planeNormalLength,horizontalPart_apply,hlast,hnext,add_comm]
     simpa only [hset,hmeasure,S.isometry.euclideanHausdorffMeasure_image,hlen] using h

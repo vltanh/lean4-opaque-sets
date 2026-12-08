@@ -28,7 +28,7 @@ theorem stretchedCone_excess {k : ℕ} [Nontrivial (Space k)]
   let wall := coneRoof w H '' D
   let floor := (fun x : Space k => joinHeight x 0) '' (e '' ball (0 : Space k) 1)
   let L : NNReal := ⟨1+(H/u)^2, by positivity⟩
-  change barrierInf K ≤ _
+  change barrierInf K ≤ hmeasure k (frontier K) / 2 + _
   have hlip : LipschitzWith L (coneRoof w H) := coneRoof_lipschitz w hH hu hmin
   have hD : IsCompact D := (isCompact_closedBall (0 : Space k) 1).image e.toContinuousLinearEquiv.continuous
   have hWall : IsCompact wall := hD.image hlip.continuous
@@ -50,7 +50,7 @@ theorem stretchedCone_excess {k : ℕ} [Nontrivial (Space k)]
     change hmeasure k ((fun x : Space k => joinHeight x 0) '' (e '' ball 0 1)) = _
     rw [joinHeight_zero_isometry.euclideanHausdorffMeasure_image, EuclideanSpace.euclideanHausdorffMeasure_eq_volume]
     change volume (baseEquiv w hw '' ball 0 1) = volume (baseEquiv w hw '' closedBall 0 1)
-    rw [baseEquiv_volume,baseEquiv_volume,addHaar_closedBall_eq_addHaar_ball volume]
+    rw [baseEquiv_volume, baseEquiv_volume, Measure.addHaar_closedBall_eq_addHaar_ball volume]
   have hdis : Disjoint floor wall := by
     apply Set.disjoint_left.mpr
     rintro _ ⟨_,⟨p,hp,rfl⟩,rfl⟩ h
@@ -58,7 +58,10 @@ theorem stretchedCone_excess {k : ℕ} [Nontrivial (Space k)]
     obtain ⟨⟨x,z⟩,⟨_,he⟩,hj⟩ := h
     change joinHeight (diagonalMap w x) (H*z) = joinHeight (diagonalMap w p) 0 at hj
     have hz : z=0 := (mul_eq_zero.mp (by simpa using congrArg (fun q : Space (k+1) => q (Fin.last k)) hj)).resolve_left hH.ne'
-    have hxp : x=p := e.injective (by simpa using congrArg horizontalPart hj)
+    have hxp : x = p := by
+      apply e.injective
+      change diagonalMap w x = diagonalMap w p
+      simpa only [horizontalPart_join] using congrArg horizontalPart hj
     have hp' : ‖p‖ < 1 := by simpa [mem_ball] using hp
     change ‖x‖+z=1 at he
     rw [hxp,hz,add_zero] at he
@@ -71,13 +74,15 @@ theorem stretchedCone_excess {k : ℕ} [Nontrivial (Space k)]
     · rintro _ ⟨_,⟨x,hx,rfl⟩,rfl⟩
       have hx' : ‖x‖ < 1 := by simpa [mem_ball] using hx
       exact ⟨(x,0), unitCone_boundary_points le_rfl (by linarith) (Or.inl rfl),
-        by change joinHeight _ (H*0) = _; rw [mul_zero]⟩
+        by change joinHeight (diagonalMap w x) (H * 0) = joinHeight (diagonalMap w x) 0
+           rw [mul_zero]⟩
     · rw [hwallEq]
       apply Set.image_mono
       rintro ⟨x,z⟩ ⟨hz,h⟩
       exact unitCone_boundary_points hz h.le (Or.inr h)
   by_cases hsurface : hmeasure k (frontier K) = ∞
-  · simp [hsurface]
+  · rw [hsurface, ENNReal.top_div_of_ne_top (by norm_num : (2 : ℝ≥0∞) ≠ ∞), top_add]
+    exact le_top
   have hs := measure_mono (μ := hmeasure k) hsub
   rw [measure_union hdis hWall.measurableSet,hfloor] at hs
   have hs' := ENNReal.toReal_mono hsurface hs

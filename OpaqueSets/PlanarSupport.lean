@@ -66,7 +66,7 @@ theorem exists_localized_support {K : Set (Space 2)} (hK : IsCompact K) (hn : K.
   have hstep (i : ℕ) : grid (i+1) = grid i + step := by dsimp [grid]; push_cast; ring
   have hend : grid N = τ := by dsimp [grid,step]; field_simp [hnr.ne']
   have hsum (n : ℕ) : (∑ i ∈ Finset.range n, (Y (P (grid (i+1)))-Y (P (grid i)))) =
-       Y (P (grid n))-Y (P (grid 0)) := Finset.sum_range_sub _ _
+       Y (P (grid n))-Y (P (grid 0)) := Finset.sum_range_sub (fun i => Y (P (grid i))) n
   obtain ⟨i,hi,hshort⟩ : ∃ i < N, Y (P (grid (i+1)))-Y (P (grid i)) ≤ 4/(N:ℝ) := by
     by_contra! hh
     have hlt := Finset.sum_lt_sum_of_nonempty (Finset.nonempty_range_iff.mpr (by omega : N ≠ 0))

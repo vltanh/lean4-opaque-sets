@@ -59,10 +59,19 @@ private theorem one_face_centered {m : ℕ} (c : Space (m+2))
     exact ((E.isometry.comp e.isometry).euclideanHausdorffMeasure_image (d:=1) _).symm
   have hd Q := rotated_face_section_data (U ν) hnorm _ (E '' S) hm' hs' Q
   refine ⟨fun Q => by simpa only [he] using (hd Q).1,?_,?_⟩
-  · simp only [he,rotated_face_section_integral (U ν) hnorm _ _ hm' hs']
-    exact (ENNReal.continuous_ofReal.comp (continuous_sampled_normal _)).measurable.mul measurable_const
-  · simp only [he,averaged_flat_face_coarea (U ν) hnorm _ _ hm' hs',hmeasure,
-      E.isometry.euclideanHausdorffMeasure_image]
+  · have hslice (Q : FrameOrthogonal (m+2)) :
+        (∫⁻ y : Space m, hmeasure 1 (haarPlaneChart c U Q y ⁻¹' S)) =
+          ENNReal.ofReal (planeNormalLength (haarFrameCoordinates Q (U ν))) *
+            hmeasure (m+1) (E '' S) := by
+        simp only [he]
+        exact (hd Q).2
+    simp only [hslice]
+    exact (ENNReal.continuous_ofReal.comp (continuous_sampled_normal (U ν))).measurable.mul
+      measurable_const
+  · have hmeasureE : hmeasure (m+1) (E '' S) = hmeasure (m+1) S :=
+      E.isometry.euclideanHausdorffMeasure_image S
+    simp only [he, ← hmeasureE]
+    exact averaged_flat_face_coarea (U ν) hnorm _ (E '' S) hm' hs'
 
 theorem finite_disjoint_surface_mass {m : ℕ} {ι : Type*} [Fintype ι]
     (c : Space (m+2)) (U : Space (m+2) ≃ₗᵢ[ℝ] Space (m+2)) (F : ι → Set (Space (m+2)))
@@ -80,13 +89,17 @@ theorem finite_disjoint_surface_mass {m : ℕ} {ι : Type*} [Fintype ι]
     · exact fun i => (hm i).preimage (haarPlaneChart c U Q y).continuous.measurable
   have hi Q : (∫⁻ y, hmeasure 1 (haarPlaneChart c U Q y ⁻¹' (⋃ i,F i))) =
       ∑ i, ∫⁻ y, f i Q y := by
-    simp only [he,lintegral_finsetSum' Finset.univ (fun i _ => (D i).offsets Q)]
+    simp only [he]
+    exact lintegral_finsetSum' Finset.univ (f := fun i => f i Q)
+      (fun i _ => (D i).offsets Q)
   refine ⟨fun Q => ?_,?_,?_⟩
   · simp only [he]
     exact Finset.aemeasurable_fun_sum _ fun i _ => (D i).offsets Q
   · simp only [hi]
     exact Finset.measurable_fun_sum _ fun i _ => (D i).orientations
-  · simp only [hi,lintegral_finsetSum Finset.univ (fun i _ => (D i).orientations)]
+  · simp only [hi]
+    rw [lintegral_finsetSum Finset.univ (f := fun i Q => ∫⁻ y, f i Q y)
+      (fun i _ => (D i).orientations)]
     change (∑ i, ∫⁻ Q, (∫⁻ y, hmeasure 1 (haarPlaneChart c U Q y ⁻¹' F i)) ∂orthogonalHaar (m+2)) = _
     simp_rw [(D _).average]
     rw [measure_iUnion hd hm,tsum_fintype,Finset.mul_sum]
@@ -140,7 +153,10 @@ theorem rectangle_union_slice_mass {m : ℕ} {ι : Type*} [Fintype ι]
     rw [iUnion_disjointed]
     exact e.symm.surjective.iUnion_comp F
   rw [← heq]
-  apply finite_disjoint_surface_mass c U _ (MeasurableSet.disjointed hm) (disjoint_disjointed R)
+  have hmd (i : Fin (Fintype.card ι)) : MeasurableSet (disjointed R i) := by
+    rw [disjointed_apply, Finset.sup_set_eq_biUnion]
+    exact (hm i).diff (MeasurableSet.iUnion fun j => MeasurableSet.iUnion fun _ => hm j)
+  apply finite_disjoint_surface_mass c U _ hmd (disjoint_disjointed R)
   intro i
   let j := e.symm i
   obtain ⟨ν,b,hν,hn⟩ := rectangle_unit_normal (f j) (hiso j)

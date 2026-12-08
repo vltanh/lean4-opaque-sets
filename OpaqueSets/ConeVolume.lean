@@ -17,14 +17,6 @@ these two scalar containment conditions.
 
 namespace OpaqueSets
 
-/-- The axial ellipsoid is the image of the Euclidean product unit ball under
-radial scaling by `r`, axial scaling by `h`, and axial translation by `d`.
-Here the base norm is Euclidean when `E` is an inner product space. -/
-def coneAxialEllipsoid (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (r h d : ℝ) : Set (E × ℝ) :=
-  (fun p : E × ℝ => (r • p.1, d + h*p.2)) ''
-    {p : E × ℝ | ‖p.1‖^2 + p.2^2 ≤ 1}
-
 /-- The two scalar support tests characterize actual containment. A unit base
 vector realizes the lateral supporting direction, including for planar cones. -/
 theorem coneAxialEllipsoid_subset_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

@@ -13,9 +13,6 @@ namespace OpaqueSets
 open MeasureTheory Set Metric
 open scoped ENNReal BigOperators
 
-def coordinateRectangle {k : ℕ} (w : Fin k → ℝ) : Set (Space k) :=
-  {x | ∀ i, |x i| ≤ w i}
-
 def flatPrismInterior {k : ℕ} (r h : ℝ) : Set (Space (k+1)) :=
   {z | (∀ i : Fin k, |z i.castSucc| < r) ∧ |z (Fin.last k)| < h}
 
@@ -45,7 +42,8 @@ theorem coordinateRectangle_volume {k : ℕ} (w : Fin k → ℝ) :
   funext j
   simp [two_mul]
 
-private noncomputable def insertFace {k : ℕ} (j : Fin (k+1)) (t : ℝ) (x : Space k) :
+/-- Insert a fixed coordinate into a point of the face. -/
+noncomputable def insertFace {k : ℕ} (j : Fin (k+1)) (t : ℝ) (x : Space k) :
     Space (k+1) :=
   (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.swap j (Fin.last k))) (joinHeight x t)
 
@@ -111,7 +109,7 @@ private theorem base_frontier_contact {k : ℕ} {r : ℝ} {x : Space k}
   let U := {u : Space k | ∀ j, |u j| < r}
   have ho : IsOpen U := by
     simpa only [U,Set.iInter_setOf] using isOpen_iInter_of_finite (fun j : Fin k =>
-      isOpen_lt ((PiLp.continuous_apply 2 _ j).abs) (continuous_const (a := r)))
+      isOpen_lt ((PiLp.continuous_apply 2 _ j).abs) (continuous_const (y := r)))
   have hu : U ⊆ coordinateRectangle (fun _ => r) := fun _ h j => (h j).le
   exact hx.2 (interior_maximal hu ho (fun j => lt_of_le_of_ne (hm j) (hn j)))
 
@@ -127,13 +125,16 @@ theorem prismFaces_block {k : ℕ} {r h : ℝ} (hr : 0 < r) (hh : 0 < h) :
     exact (zero_add _).trans (reconstruct_height z)
   obtain ⟨s,p,hp,he⟩ := hblock z hz' v hv
   refine ⟨s,?_⟩
-  rw [← he,zero_add]
+  rw [← he]
+  change 0 + T p ∈ _
+  rw [zero_add]
   change joinHeight p.1 p.2 ∈ _
   rcases hp with ⟨hp,ht⟩ | ⟨hp,ht⟩
   · exact mem_iUnion.mpr ⟨none,p.1,hp,by rw [show p.2=h from ht]⟩
   · obtain ⟨hin,i,hi⟩ := base_frontier_contact hp
     by_cases hpos : 0 ≤ p.1 i
     · refine mem_iUnion.mpr ⟨some (i,true),side_contains hin (abs_le.mpr ht) i true ?_⟩
+      change p.1 i = r
       simpa only [abs_of_nonneg hpos] using hi
     · refine mem_iUnion.mpr ⟨some (i,false),side_contains hin (abs_le.mpr ht) i false ?_⟩
       rw [abs_of_neg (lt_of_not_ge hpos)] at hi
@@ -167,10 +168,14 @@ theorem prismFaces_cost {k : ℕ} {r h : ℝ} (hr : 0<r) (hh : 0<h) :
         rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
       _ = _ := by simp
   rw [Fintype.sum_option,htop,Fintype.sum_prod_type]
-  simp only [hside,Fintype.sum_bool,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
+  simp only [hside, Finset.sum_const, Finset.card_univ, Fintype.card_fin, Fintype.card_bool, nsmul_eq_mul]
   rw [ENNReal.ofReal_add (by positivity) (by positivity)]
-  simp only [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow (by positivity),
-    ENNReal.ofReal_natCast, Nat.cast_ofNat]
+  have hbase : 0 ≤ 2 * r := by positivity
+  have hcoeff : 0 ≤ 2 * (k : ℝ) := by positivity
+  rw [ENNReal.ofReal_mul (q := 2 * h) (mul_nonneg hcoeff (pow_nonneg hbase (k - 1))),
+    ENNReal.ofReal_mul (q := (2 * r) ^ (k - 1)) hcoeff,
+    ENNReal.ofReal_mul (q := (k : ℝ)) (show (0 : ℝ) ≤ 2 by norm_num)]
+  simp only [ENNReal.ofReal_pow hbase, ENNReal.ofReal_natCast, ENNReal.ofReal_ofNat]
   ring
 
 end OpaqueSets

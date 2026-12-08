@@ -20,7 +20,7 @@ theorem planar_projection_integral_le (K : Set (Space 2)) :
   have hproj (θ : ℝ) : LipschitzWith 1 (proj θ) := by
     apply LipschitzWith.of_dist_le_mul
     intro x y
-    simpa only [NNReal.coe_one,one_mul,Real.dist_eq,dist_eq_norm,← proj_sub] using
+    simpa only [NNReal.coe_one,one_mul,dist_eq_norm, ← proj_sub, Real.norm_eq_abs] using
       (show |proj θ (x-y)| ≤ ‖x-y‖ from abs_proj_le_norm θ _)
   calc
     _ ≤ ∫⁻ _ in Icc (0:ℝ) Real.pi, ediam K := lintegral_mono fun θ =>
@@ -55,8 +55,11 @@ theorem planar_cauchy_of_polytopes
       simpa only [Nat.zero_add,pow_one,L] using hS
     exact hS'.trans (ENNReal.toReal_mono hfin hle)
   have hlim : Tendsto (fun t : ℝ => t*L) (𝓝[<] 1) (𝓝 L) := by
-    simpa only [one_mul] using ((continuous_id.mul continuous_const).continuousAt.continuousWithinAt :
-      ContinuousWithinAt (fun t : ℝ => t*L) (Iio 1) 1)
+    have hf : Continuous (fun t : ℝ => t * L) := continuous_id.mul continuous_const
+    have hh := (hf.continuousAt (x := (1 : ℝ))).tendsto.mono_left
+      (nhdsWithin_le_nhds (s := Iio (1 : ℝ)))
+    change Tendsto (fun t : ℝ => t * L) (𝓝[<] 1) (𝓝 (1 * L)) at hh
+    simpa only [one_mul] using hh
   apply (ENNReal.toReal_le_toReal (fullBody_surface_finite (m:=0) hK) hfin).mp
   apply le_of_tendsto hlim
   filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds

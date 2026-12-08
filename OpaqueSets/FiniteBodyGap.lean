@@ -79,8 +79,9 @@ theorem fixedBodyGap_of_planar_strict
     linarith
   have hlim : Tendsto (fun v : ℝ => g+v^(m+1)*S/2) (𝓝[<] 1) (𝓝 (g+S/2)) := by
     have hc' : Continuous (fun v : ℝ => g+v^(m+1)*S/2) := by fun_prop
-    simpa only [one_pow,one_mul] using (hc'.continuousAt.continuousWithinAt :
-      ContinuousWithinAt (fun v : ℝ => g+v^(m+1)*S/2) (Iio 1) 1)
+    have hvalue : g+(1 : ℝ)^(m+1)*S/2 = g+S/2 := by simp
+    rw [← hvalue]
+    exact hc'.continuousAt.continuousWithinAt
   have hfinal : g+S/2 ≤ (hmeasure (m+1)).real B := by
     apply le_of_tendsto hlim
     filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds

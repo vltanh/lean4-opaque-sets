@@ -54,7 +54,7 @@ theorem missing_arc_of_distance {K : Set (Space 2)} (hK : IsCompact K) (hn : K.N
   have hangle : |α-s.angle| < ζ/2 := (abs_lt.mpr ⟨by linarith [hα.1],by linarith [hα.2]⟩)
   have hnorm : ‖p-q‖ ≤ d+4 := by
     rw [← dist_eq_norm]
-    exact (dist_triangle p y q).trans (add_le_add_left (hdiam y hy q hq) d)
+    exact (dist_triangle p y q).trans (add_le_add_right (hdiam y hy q hq) d)
   have hlt : ‖p-q‖ * |α-s.angle| < (d+4)*(ζ/2) :=
     (mul_le_mul_of_nonneg_right hnorm (abs_nonneg _)).trans_lt
       (mul_lt_mul_of_pos_left hangle (by linarith))

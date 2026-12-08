@@ -29,8 +29,9 @@ private theorem scaled_list_lengths (k : ℝ) (F : List Seg) :
     (F.map (fun s => k*s.len)).sum = k*totalLen F := by
   induction F with
   | nil => simp [totalLen]
-  | cons s F ih => simpa only [totalLen,List.map_cons,List.sum_cons,mul_add] using
-      congrArg (fun z => k*s.len+z) ih
+  | cons s F ih =>
+    simp only [totalLen, List.map_cons, List.sum_cons, mul_add] at ih ⊢
+    rw [ih]
 
 /-- Crossing loss for two disks with centers separated in direction φ. Every
 member of the two lists has projection perpendicular to φ at least
@@ -87,7 +88,7 @@ theorem oriented_facing_disks_saving (A B : List Seg) (c : Space 2) (φ : ℝ)
     linarith
   have hdist : ∀ x ∈ Metric.closedBall c r, ∀ y ∈ Metric.closedBall q r, dist x y ≤ d+2*r := by
     intro x hx y hy
-    have hxy := (dist_triangle x c y).trans (add_le_add_left (dist_triangle c q y) _)
+    have hxy := (dist_triangle x c y).trans (add_le_add_right (dist_triangle c q y) (dist x c))
     rw [hcd,dist_comm q y] at hxy
     linarith [Metric.mem_closedBall.mp hx,Metric.mem_closedBall.mp hy]
   have hlr : l ≤ u := by dsimp [l,u]; linarith
@@ -156,26 +157,31 @@ private theorem two_tilted_lengths_cover (F : List Seg) {x y σ : ℝ}
 private theorem four_vertices_have_reciprocal (P : Fin 4 → Fin 4 → Prop)
     (h : ∀ i j k, i ≠ j → i ≠ k → j ≠ k → P i j ∨ P i k) :
     ∃ i j, i < j ∧ P i j ∧ P j i := by
-  by_contra! hno
-  have H01 := h (0:Fin 4) 1 2 (by decide) (by decide) (by decide)
-  have H02 := h (0:Fin 4) 1 3 (by decide) (by decide) (by decide)
-  have H03 := h (0:Fin 4) 2 3 (by decide) (by decide) (by decide)
-  have H11 := h (1:Fin 4) 0 2 (by decide) (by decide) (by decide)
-  have H12 := h (1:Fin 4) 0 3 (by decide) (by decide) (by decide)
-  have H13 := h (1:Fin 4) 2 3 (by decide) (by decide) (by decide)
-  have H21 := h (2:Fin 4) 0 1 (by decide) (by decide) (by decide)
-  have H22 := h (2:Fin 4) 0 3 (by decide) (by decide) (by decide)
-  have H23 := h (2:Fin 4) 1 3 (by decide) (by decide) (by decide)
-  have H31 := h (3:Fin 4) 0 1 (by decide) (by decide) (by decide)
-  have H32 := h (3:Fin 4) 0 2 (by decide) (by decide) (by decide)
-  have H33 := h (3:Fin 4) 1 2 (by decide) (by decide) (by decide)
-  have E01 := hno (0:Fin 4) 1 (by decide)
-  have E02 := hno (0:Fin 4) 2 (by decide)
-  have E03 := hno (0:Fin 4) 3 (by decide)
-  have E12 := hno (1:Fin 4) 2 (by decide)
-  have E13 := hno (1:Fin 4) 3 (by decide)
-  have E23 := hno (2:Fin 4) 3 (by decide)
-  tauto
+  classical
+  by_contra hno
+  let weight (i j : Fin 4) : ℕ := if P i j then 1 else 0
+  have row (i j k l : Fin 4) (hij : i ≠ j) (hik : i ≠ k) (hil : i ≠ l)
+      (hjk : j ≠ k) (hjl : j ≠ l) (hkl : k ≠ l) :
+      2 ≤ weight i j + weight i k + weight i l := by
+    have a := h i j k hij hik hjk
+    have b := h i j l hij hil hjl
+    have c := h i k l hik hil hkl
+    by_cases hj : P i j <;> by_cases hk : P i k <;> by_cases hl : P i l <;>
+      simp [weight, hj, hk, hl] at a b c ⊢
+  have pair (i j : Fin 4) (hij : i < j) : weight i j + weight j i ≤ 1 := by
+    by_cases hi : P i j <;> by_cases hj : P j i <;> simp [weight, hi, hj]
+    exact (hno ⟨i, j, hij, hi, hj⟩).elim
+  have R0 := row 0 1 2 3 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have R1 := row 1 0 2 3 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have R2 := row 2 0 1 3 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have R3 := row 3 0 1 2 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+  have E01 := pair 0 1 (by decide)
+  have E02 := pair 0 2 (by decide)
+  have E03 := pair 0 3 (by decide)
+  have E12 := pair 1 2 (by decide)
+  have E13 := pair 1 3 (by decide)
+  have E23 := pair 2 3 (by decide)
+  omega
 
 /-- Four regions of barrier mass greater than 2η force a reciprocal pair
 of regions, each containing more than η of nonparallel pieces. Incidence

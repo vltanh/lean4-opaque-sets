@@ -22,19 +22,27 @@ theorem SmallSlopeOn.mono {n : ℕ} {V : Submodule ℝ (Space n)} {ε : ℝ≥0}
     {C D : Set (Space n)} (h : SmallSlopeOn V ε C) (hd : D ⊆ C) : SmallSlopeOn V ε D :=
   fun x hx y hy => h x (hd hx) y (hd hy)
 
+set_option maxHeartbeats 800000 in
 /-- Taking closures preserves the slope bound, so the ambient pieces may
 always be chosen Borel. -/
 theorem SmallSlopeOn.closure {n : ℕ} {V : Submodule ℝ (Space n)} {ε : ℝ≥0}
     {C : Set (Space n)} (h : SmallSlopeOn V ε C) : SmallSlopeOn V ε (closure C) := by
-  let W : Set (Space n × Space n) := {p |
-    ‖Vᗮ.starProjection (p.1-p.2)‖ ≤ ε * ‖V.starProjection (p.1-p.2)‖}
-  have hc : IsClosed W := isClosed_le
-    (Vᗮ.starProjection.continuous.comp (continuous_fst.sub continuous_snd)).norm
-    (continuous_const.mul (V.starProjection.continuous.comp (continuous_fst.sub continuous_snd)).norm)
+  let normal (p : Space n × Space n) := ‖Vᗮ.starProjection (p.1 - p.2)‖
+  let tangent (p : Space n × Space n) := ‖V.starProjection (p.1 - p.2)‖
+  have hdiff : Continuous (fun p : Space n × Space n => p.1 - p.2) :=
+    continuous_fst.sub continuous_snd
+  have hnormal : Continuous normal :=
+    (Vᗮ.starProjection.continuous.comp hdiff).norm
+  have htangent : Continuous tangent :=
+    (V.starProjection.continuous.comp hdiff).norm
+  let W : Set (Space n × Space n) := {p | normal p ≤ (ε : ℝ) * tangent p}
+  have hc : IsClosed W := isClosed_le hnormal (continuous_const.mul htangent)
   have hs : C ×ˢ C ⊆ W := fun p hp => h p.1 hp.1 p.2 hp.2
-  have hv := closure_minimal hs hc
+  have hv : _root_.closure (C ×ˢ C) ⊆ W := closure_minimal hs hc
   rw [closure_prod_eq] at hv
-  exact fun x hx y hy => hv (show (x,y) ∈ closure C ×ˢ closure C from ⟨hx,hy⟩)
+  intro x hx y hy
+  change normal (x, y) ≤ (ε : ℝ) * tangent (x, y)
+  exact hv (show (x, y) ∈ _root_.closure C ×ˢ _root_.closure C from ⟨hx, hy⟩)
 
 theorem SmallSlopeOn.projection_injOn {n : ℕ} {V : Submodule ℝ (Space n)} {ε : ℝ≥0}
     {C : Set (Space n)} (h : SmallSlopeOn V ε C) : InjOn V.orthogonalProjectionOnto C := by
@@ -156,7 +164,8 @@ theorem lipschitzOn_smallSlope_cover {k n : ℕ} (f : Space k → Space n)
   have himN : hmeasure k (f '' N) = 0 := by
     have hv := hmeasure_image_le_of_dist_le k f (id : Space k → Space k) (C := K) (T := N)
       (fun x hx y hy => h.dist_le_mul x hx.1 y hy.1)
-    simpa only [image_id',hN',mul_zero,nonpos_iff_eq_zero] using hv
+    rw [Set.image_id, hN', mul_zero] at hv
+    exact nonpos_iff_eq_zero.mp hv
   have himZ := critical_image_hmeasure_zero f Z A
     (fun x hx => hx.2.1.hasFDerivWithinAt.mono (show Z ⊆ D from fun _ hy => hy.1))
     (fun _ hx => hx.2.2)
@@ -238,7 +247,7 @@ theorem Rectifiable.disjoint_smallSlope_cover {k n : ℕ} {B : Set (Space n)}
       simp only [hmeasure,Measure.euclideanHausdorffMeasure_def,Measure.smul_apply,
         ENNReal.smul_def,smul_eq_mul]
       exact mul_le_mul_of_nonneg_left (hausdorffMeasure_orthogonalProjectionOnto_le
-        (V i) k (C i) (Nat.cast_nonneg _)) (zero_le _)
+        (V i) k (C i) (Nat.cast_nonneg _)) bot_le
     exact (tsum_le_tsum hproj).trans <| (measure_iUnion hdis hC).ge.trans
       (measure_mono (iUnion_subset hCB))
 

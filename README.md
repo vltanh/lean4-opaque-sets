@@ -53,12 +53,13 @@ Kawamura, Moriyama, Otachi, and Pach obtained a strict planar gap for nontriangl
 
 ## Verification
 
-Lean and Mathlib are pinned at `v4.36.0`. The Challenge elaborates with its intentional proof holes. The proof library has unresolved Lean build errors, so the Solution awaits kernel verification and Comparator. [Verification status](docs/verification.md)
+Lean and Mathlib are pinned at `v4.36.0`. The proof library and Solution build and pass the axiom audit. Comparator checks the independent Challenge against the Solution. [Verification](docs/verification.md)
 
 ```sh
 lake exe cache get
 lake build
 lake env lean scripts/Audit.lean
+python3 scripts/sync_challenge_defs.py --check
 lake env lake comparator --config=Palomar/comparator.json
 ```
 

@@ -17,22 +17,24 @@ open scoped ENNReal Pointwise BigOperators InnerProductSpace
 private theorem model_image_measure (p v : Space 2) (D : Set ℝ) :
     hmeasure 1 ((fun t : ℝ => p+t • v) '' D) = ENNReal.ofReal ‖v‖ * volume D := by
   let L := LinearMap.toSpanSingleton ℝ (Space 2) v
-  let g := (AffineEquiv.vaddConst ℝ p).toAffineMap.comp L.toAffineMap
-  have hg t : g t = p+t • v := by change t • v+p = _; abel
   have hnorm : L.normDet = ‖v‖ := by
     apply (sq_eq_sq₀ L.normDet_nonneg (norm_nonneg v)).mp
     have h := L.normDet_sq_eq_det_gram (OrthonormalBasis.singleton Unit ℝ)
     simpa [L,Matrix.det_unique,Matrix.gram_apply,OrthonormalBasis.singleton_apply,
       real_inner_self_eq_norm_sq] using h
-  have h := g.euclideanHausdorffMeasure_image D
-  rw [InnerProductSpace.euclideanHausdorffMeasure_eq_volume (V := ℝ)] at h
-  simpa only [Module.finrank_self,show g.linear=L from rfl,hnorm,
-    show (⇑g)=fun t : ℝ => p+t • v from funext hg] using h
+  let shift := fun q : Space 2 => p + q
+  have hshift : Isometry shift := Isometry.of_dist_eq fun x y => by simp [shift]
+  have himg : (fun t : ℝ => p + t • v) '' D = shift '' (L '' D) := by
+    rw [Set.image_image]
+    rfl
+  rw [himg, hmeasure, hshift.euclideanHausdorffMeasure_image]
+  simpa only [Module.finrank_self, hnorm] using
+    L.euclideanHausdorffMeasure_image_eq_normDet_mul_volume D
 
 private theorem patch_vectors (F : Set (Space 2)) (hm : MeasurableSet F)
     (u : Space 2) (hu : ‖u‖=1) (b : ℝ) (hline : ∀ z∈F, ⟪u,z⟫_ℝ=b)
     (e : Space 2 ≃ᵃ[ℝ] Space 2) : ∃ v : Space 2, ‖v‖=1 ∧
-      (∀ α, volume (proj α '' F)=ENNReal.ofReal |proj α v|*hmeasure 1 F) ∧
+      (∀ α, volume (proj α '' F)=ENNReal.ofReal |proj α v| * hmeasure 1 F) ∧
       hmeasure 1 (e '' F)=ENNReal.ofReal ‖e.linear v‖*hmeasure 1 F := by
   obtain ⟨v,D,hv,_,he,hD⟩ := flat_line_model F hm u hu b hline
   refine ⟨v,hv,?_,?_⟩
@@ -77,13 +79,13 @@ private theorem polygon_projected_variation {ι κ : Type*} [Fintype ι] [Fintyp
 
 theorem polygon_segment_excess_transport {ι : Type*} [Fintype ι] (V : Finset (Space 2))
     (hP : FullBody (convexHull ℝ (V : Set (Space 2)))) (a b : ι → Space 2)
-    (hop : BlocksLines (convexHull ℝ (V : Set _)) (⋃ i, segment ℝ (a i) (b i)))
+    (hop : BlocksLines (convexHull ℝ (V : Set (Space 2))) (⋃ i, segment ℝ (a i) (b i)))
     (e : Space 2 ≃ᵃ[ℝ] Space 2) {s : ℝ} (hs : 0<s)
     (hmin : ∀ x, ‖(planarAdjoint e.linear).symm x‖ ≤ s⁻¹*‖x‖) :
-    s^3/|e.linear.toLinearMap.det|*((∑ i,dist (a i) (b i))-
-       (hmeasure 1).real (frontier (convexHull ℝ (V : Set _)))/2) ≤
+    s^3/|e.linear.toLinearMap.det| * ((∑ i,dist (a i) (b i))-
+       (hmeasure 1).real (frontier (convexHull ℝ (V : Set (Space 2))))/2) ≤
       (∑ i,dist (e (a i)) (e (b i))) -
-       (hmeasure 1).real (frontier (e '' convexHull ℝ (V : Set _)))/2 := by
+       (hmeasure 1).real (frontier (e '' convexHull ℝ (V : Set (Space 2))))/2 := by
   classical
   let P := convexHull ℝ (V : Set (Space 2))
   obtain ⟨n,F,u,b₀,hm,hd,he,hu,hF,_⟩ := polytope_boundary_patches V hP
@@ -105,7 +107,7 @@ theorem polygon_segment_excess_transport {ι : Type*} [Fintype ι] (V : Finset (
       rw [show segment ℝ (a i) (b i)=z.toSet from rfl,z.proj_image_toSet,z.volume_projInterval,
         Seg.projLen,proj_sub,abs_sub_comm]
     have hmeas := (angular_overlap_bound hP F hd he hmeasureF α).trans
-      (mul_le_mul_of_nonneg_left ((measure_mono hc).trans (measure_iUnion_fintype_le volume _)) (zero_le _))
+      (mul_le_mul_of_nonneg_left ((measure_mono hc).trans (measure_iUnion_fintype_le volume _)) bot_le)
     simp_rw [hp,hseg] at hmeas
     have hfL (j : Fin n) : ENNReal.ofReal |proj α (v j)| * hmeasure 1 (F j) ≠ ∞ :=
       ENNReal.mul_ne_top ENNReal.ofReal_ne_top (hfin j)
@@ -149,6 +151,7 @@ theorem polygon_segment_excess_transport {ι : Type*} [Fintype ι] (V : Finset (
     simp_rw [hh]; rw [hsum]
   have hsurf : (hmeasure 1).real (frontier P) = ∑ j,l j := by
     rw [← he,Measure.real,measure_iUnion hd hm,tsum_fintype,ENNReal.toReal_sum (fun j _ => hfin j)]
+    rfl
   let E : Space 2 ≃ₜ Space 2 := ⟨e.toEquiv,e.continuous_of_finiteDimensional,e.symm.continuous_of_finiteDimensional⟩
   have hhome : IsHomeomorph e := E.isHomeomorph
   have hf' : (hmeasure 1).real (frontier (e '' P))= ∑ j,l j*‖e.linear (v j)‖ := by

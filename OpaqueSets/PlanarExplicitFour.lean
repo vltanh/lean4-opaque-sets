@@ -123,7 +123,7 @@ theorem four_localized_contacts_explicit_gap {K : Set (Space 2)} (hK : IsCompact
       linarith [show t^35 ≤ ζ^2/16*(β/2) by norm_num [ζ,β,t,contactScale]]
   apply planar_list_lower_to_barrierInf hK
   intro F hop
-  have h := four_contact_angular_finite_bound x φ hsym hdir hr hδ
+  have h := four_contact_angular_finite_bound (σ := σ) (e₀ := t^35) x φ hsym hdir hr hδ
     (by linarith [show 2*δ ≤ 1 by norm_num [δ,t,contactScale],Real.pi_gt_three]) hη
     (by dsimp [δ,σ]; linarith)
     (fun i j k hij hik hjk => by rw [show 2*σ=t/32 by dsimp [σ]; ring]; exact hang i j k hij hik hjk)

@@ -57,12 +57,13 @@ theorem open_region : IsOpen P.region := by
 theorem blocks : BlocksLines P.region (⋃ j, P.face j) := by
   have h := (prismFaces_block (k:=k) P.radius_pos P.height_pos).affineImage
     P.frame.symm.toLinearEquiv P.center
-  simpa only [region,face,place,image_iUnion] using h
+  change BlocksLines P.region (P.place '' ⋃ j, prismFace P.radius P.height j) at h
+  simpa only [face, image_iUnion] using h
 
 theorem face_chart (j : Option (Fin k × Bool)) :
     ∃ (f : Space k → Space (k+1)) (w : Fin k → ℝ), Isometry f ∧ P.face j = f '' coordinateRectangle w := by
   obtain ⟨f,w,hf,hface⟩ := prismFace_chart P.radius P.height j
-  exact ⟨P.place ∘ f,w,P.isometry_place.comp hf,by rw [face,hface,image_image]⟩
+  exact ⟨P.place ∘ f,w,P.isometry_place.comp hf,by rw [face, hface, Set.image_comp]⟩
 
 theorem cost_eq : P.cost =
     ENNReal.ofReal ((2*P.radius)^k + 2*(k:ℝ)*(2*P.radius)^(k-1)*(2*P.height)) := by
@@ -129,7 +130,7 @@ private theorem graph_prism_family {m : ℕ} {V : Submodule ℝ (Space (m+2))}
     rw [← hmp.measure_preimage_equiv D]
     congr 1
     change E ⁻¹' ((E ∘ V.orthogonalProjectionOnto) '' C) = _
-    rw [← Set.image_image, E.injective.preimage_image]
+    rw [Set.image_comp, E.injective.preimage_image]
   obtain ⟨T,r,_,hsub,hr,hcov,hcost⟩ := open_cube_cover D he
   choose c hc hcoord using fun t : T => hsub t.property
   let H : ℝ := (s:ℝ)*(cubeDistortion k+1)
@@ -153,7 +154,9 @@ private theorem graph_prism_family {m : ℕ} {V : Submodule ℝ (Space (m+2))}
     constructor
     · intro j
       have hj := (dist_pi_lt_iff (hr t)).mp hb j
-      simpa only [joinHeight_first,map_sub,PiLp.sub_apply,Real.dist_eq] using hj
+      simp only [joinHeight_first, map_sub, PiLp.sub_apply]
+      change |coord x j - coord (c t) j| < r t
+      rwa [Real.dist_eq] at hj
     · rw [joinHeight_last,← Real.norm_eq_abs,N.norm_map]
       change ‖Vᗮ.starProjection (x-c t)‖ < H*r t
       apply hz.trans_lt
@@ -162,11 +165,13 @@ private theorem graph_prism_family {m : ℕ} {V : Submodule ℝ (Space (m+2))}
   · have hP t : (P t).cost = ENNReal.ofReal (1+2*((m+1:ℕ):ℝ)*s*(cubeDistortion k+1)) *
         ENNReal.ofReal ((2*r t)^k) := by
       rw [(P t).cost_ratio hH.le rfl]
-      dsimp only [H,P]
-      ring_nf
+      change ENNReal.ofReal (1 + 2 * (k : ℝ) * H) * ENNReal.ofReal ((2 * r t)^k) = _
+      rw [show 1 + 2 * (k : ℝ) * H = 1 + 2 * (k : ℝ) * s * (cubeDistortion k + 1) by
+        dsimp [H]
+        ring]
     simp_rw [hP]
     rw [ENNReal.tsum_mul_left]
-    exact mul_le_mul_of_nonneg_left (hvol ▸ hcost) (zero_le _)
+    exact mul_le_mul_of_nonneg_left (hvol ▸ hcost) bot_le
 
 private noncomputable def graphFactor (k : ℕ) (s : ℝ≥0) : ℝ≥0∞ :=
   ENNReal.ofReal (1+2*(k:ℝ)*s*(cubeDistortion k+1))
@@ -192,7 +197,7 @@ private theorem null_prism_family {m : ℕ} (S : Set (Space (m+2))) (hn : hmeasu
       simp only [P,nullFactor,mul_one,mul_pow,ENNReal.ofReal_mul (pow_nonneg zero_le_two _),mul_assoc]
     simp_rw [hP]
     rw [ENNReal.tsum_mul_left]
-    exact mul_le_mul_of_nonneg_left hcost (zero_le _)
+    exact mul_le_mul_of_nonneg_left hcost bot_le
 
 private theorem rectifiable_prism_family {m : ℕ} {B : Set (Space (m+2))}
     (hB : Rectifiable (m+1) B) (s : ℝ≥0) (hs : 0 < s) :
@@ -212,7 +217,7 @@ private theorem rectifiable_prism_family {m : ℕ} {B : Set (Space (m+2))}
         tsum_le_tsum hcost
       _ = graphFactor (m+1) s*((∑' i, volume ((V i).orthogonalProjectionOnto '' C i))+
           ∑' i, δ i) := by rw [ENNReal.tsum_mul_left,ENNReal.tsum_add]
-      _ ≤ _ := mul_le_mul_of_nonneg_left (add_le_add hbase hδsum.le) (zero_le _)
+      _ ≤ _ := mul_le_mul_of_nonneg_left (add_le_add hbase hδsum.le) bot_le
   obtain ⟨Q,hQ,hQcost⟩ := null_prism_family _ hn (ENNReal.coe_pos.mpr hs).ne'
   let I : Bool → Type | true => J | false => ℕ
   let R : (b : Bool) → I b → LocatedPrism (m+1) | true => G | false => Q
@@ -243,9 +248,12 @@ theorem finite_rectangular_barrier_below {m : ℕ} {K B : Set (Space (m+2))}
   have hzero : Tendsto (fun s : ℝ≥0 => (s : ℝ≥0∞)) (𝓝[>] 0) (𝓝 0) :=
     (ENNReal.continuous_coe.tendsto (0 : ℝ≥0)).mono_left nhdsWithin_le_nhds
   have hfac : Tendsto (graphFactor k) (𝓝[>] 0) (𝓝 1) := by
-    have hc : Continuous (graphFactor k) := by unfold graphFactor; fun_prop
-    simpa [graphFactor] using (hc.continuousAt.continuousWithinAt :
-      ContinuousWithinAt (graphFactor k) (Ioi (0 : ℝ≥0)) 0)
+    have hc : Continuous (graphFactor k) :=
+      ENNReal.continuous_ofReal.comp (by fun_prop)
+    have hvalue : graphFactor k 0 = 1 := by simp [graphFactor]
+    have ht : Tendsto (graphFactor k) (𝓝[>] (0 : ℝ≥0)) (𝓝 (graphFactor k 0)) :=
+      (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+    rwa [hvalue] at ht
   have hM : Tendsto (fun s : ℝ≥0 => M + (s : ℝ≥0∞)) (𝓝[>] 0) (𝓝 M) := by
     simpa only [add_zero] using (tendsto_const_nhds (x:=M)).add hzero
   have hnull : nullFactor k ≠ ∞ := by unfold nullFactor; finiteness
@@ -254,8 +262,8 @@ theorem finite_rectangular_barrier_below {m : ℕ} {K B : Set (Space (m+2))}
     simpa only [one_mul,mul_zero,add_zero] using
       (ENNReal.Tendsto.mul hfac (Or.inl one_ne_zero) hM (Or.inr ENNReal.one_ne_top)).add
         (ENNReal.Tendsto.const_mul hzero (Or.inr hnull))
-  obtain ⟨s,hs,hsum⟩ := ((self_mem_nhdsWithin : ∀ᶠ s in 𝓝[>] (0 : ℝ≥0), 0 < s).and
-    (hlim.eventually_lt_const hb)).exists
+  have hpos : ∀ᶠ s in 𝓝[>] (0 : ℝ≥0), 0 < s := self_mem_nhdsWithin
+  obtain ⟨s, hs, hsum⟩ := (hpos.and (hlim.eventually_lt_const hb)).exists
   obtain ⟨I,P,hcov,hcost⟩ := rectifiable_prism_family hB s hs
   obtain ⟨S,hS⟩ := finite_local_barriers hK hblock (fun i => (P i).region)
     (fun i => ⋃ j, (P i).face j) (fun i => (P i).open_region) hcov (fun i => (P i).blocks)
@@ -274,7 +282,7 @@ theorem finite_rectangular_barrier_below {m : ℕ} {K B : Set (Space (m+2))}
     rwa [← heq]
   · calc
       _ = ∑ i : S, (P i).cost := Fintype.sum_prod_type _
-      _ = ∑ i ∈ S, (P i).cost := Finset.sum_coe_sort S _
+      _ = ∑ i ∈ S, (P i).cost := Finset.sum_coe_sort S (fun i => (P i).cost)
       _ ≤ ∑' i, (P i).cost := ENNReal.sum_le_tsum S
       _ < _ := hcost.trans_lt hsum
 

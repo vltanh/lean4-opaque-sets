@@ -12,15 +12,6 @@ namespace OpaqueSets
 open Set MeasureTheory
 open scoped ENNReal BigOperators
 
-/-- Sum the face costs with multiplicity. Intersections can only decrease
-the measure of the resulting all-line barrier. -/
-noncomputable def rectangleInf {m : ℕ} (K : Set (Space (m+2))) : ℝ≥0∞ :=
-  sInf {z | ∃ (ι : Type) (_ : Fintype ι) (F : ι → Set (Space (m+2))),
-    BlocksLines K (⋃ i, F i) ∧
-    (∀ i, ∃ (f : Space (m+1) → Space (m+2)) (w : Fin (m+1) → ℝ),
-      Isometry f ∧ F i = f '' coordinateRectangle w) ∧
-    ∑ i, hmeasure (m+1) (F i) = z}
-
 theorem rectifiable_rectangle_union {k d : ℕ} {ι : Type*} [Fintype ι]
     (F : ι → Set (Space d))
     (hf : ∀ i, ∃ (f : Space k → Space d) (w : Fin k → ℝ),

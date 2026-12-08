@@ -47,7 +47,7 @@ theorem frontier_plane_section_of_interior {m : ℕ} {K : Set (Space (m+2))}
 
 theorem planar_fullBody_diam_pos {L : Set (Space 2)} (hL : FullBody L) : 0 < diam L := by
   obtain ⟨x,hx⟩ := hL.2.2
-  obtain ⟨r,hr,hball⟩ := mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hx)
+  obtain ⟨r,hr,hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hx)
   obtain ⟨v,hv⟩ := exists_norm_eq (Space 2) (show 0 ≤ r/2 by positivity)
   have hv0 : v ≠ 0 := norm_pos_iff.mp (hv.trans_gt (by positivity))
   have hb : x+v ∈ ball x r := by

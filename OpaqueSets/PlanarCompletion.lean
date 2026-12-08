@@ -13,7 +13,7 @@ Hausdorff continuity on normalized convex bodies. -/
 namespace OpaqueSets
 
 open MeasureTheory MeasureTheory.Measure Set TopologicalSpace
-open scoped ENNReal Pointwise
+open scoped ENNReal NNReal Pointwise
 
 /-- Hausdorff measure with the Euclidean normalization is homogeneous on
 arbitrary sets, including non-Borel remnants of rectifiable barriers. -/
@@ -67,7 +67,8 @@ private theorem barrierInf_as_iInf {d : ℕ} (K : Set (Space d)) :
     exact sInf_le ⟨B,hr,hb,rfl⟩
   · apply le_sInf
     rintro _ ⟨B,hr,hb,rfl⟩
-    exact iInf_le _ ⟨B,hr,hb⟩
+    exact iInf_le (fun B : {B : Set (Space d) // Rectifiable (d-1) B ∧ BlocksLines K B} =>
+      hmeasure (d-1) B.val) ⟨B,hr,hb⟩
 
 /-- Exact homogeneity of the unrestricted infimum in every dimension and
 at every positive scale. The proof permits an empty competitor class, infinite
@@ -88,7 +89,7 @@ theorem barrierInf_pos_smul {d : ℕ} {c : ℝ} (hc : 0 < c) (K : Set (Space d))
   calc
     _ ≤ (ENNReal.ofReal c)^(d-1) *
         ((ENNReal.ofReal c⁻¹)^(d-1) * barrierInf (c • K)) :=
-      mul_le_mul_of_nonneg_left hback (zero_le _)
+      mul_le_mul_of_nonneg_left hback bot_le
     _ = _ := by
       rw [← mul_assoc, ← mul_pow, ← ENNReal.ofReal_mul hc.le, mul_inv_cancel₀ hc.ne']
       simp
@@ -148,7 +149,9 @@ theorem frontier_contraction {d : ℕ} {K L : Set (Space d)}
       have hbad := Metric.mem_closedBall.mp (hball ht)
       have heq : dist (ray t) (P y) = R+1 := by
         change dist (P y + (t:ℝ) • (y-P y)) (P y) = R+1
-        rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_of_nonneg t.2]
+        rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs]
+        have ht0 : 0 ≤ (t : ℝ) := t.2
+        rw [abs_of_nonneg ht0]
         exact div_mul_cancel₀ _ hdir.ne'
       linarith
     have hne : (ray ⁻¹' L).Nonempty := ⟨0, by simpa [ray] using hKL (hmem y)⟩
@@ -186,7 +189,7 @@ theorem hmeasure_frontier_mono {d : ℕ} (k : ℕ) {K L : Set (Space d)}
     _ ≤ _ := by
       simp only [hmeasure, Measure.euclideanHausdorffMeasure_def, Measure.smul_apply,
         ENNReal.smul_def, smul_eq_mul]
-      apply mul_le_mul_of_nonneg_left _ (zero_le _)
+      apply mul_le_mul_of_nonneg_left _ bot_le
       simpa using hlip.hausdorffMeasure_image_le (Nat.cast_nonneg k) (frontier L)
 
 /-- The Euclidean circle gives a finite-cost admissible planar barrier. -/
@@ -200,7 +203,14 @@ theorem planar_circle_finite_rectifiable {R : ℝ} (hr : 0 < R) :
   have hcircle : LipschitzWith ‖R‖₊ (circleMap 0 R) := by
     exact lipschitzWith_circleMap 0 R
   have hG : LipschitzWith ‖R‖₊ G := by
-    simpa only [one_mul,mul_one] using U.isometry.lipschitz.comp (hcircle.comp E.symm.isometry.lipschitz)
+    apply LipschitzWith.of_dist_le_mul
+    intro x y
+    change dist (U (circleMap 0 R (E.symm x))) (U (circleMap 0 R (E.symm y))) ≤ _
+    rw [U.isometry.dist_eq]
+    have hi : dist (E.symm x) (E.symm y) = dist x y := E.symm.isometry.dist_eq x y
+    calc
+      _ ≤ (‖R‖₊ : ℝ) * dist (E.symm x) (E.symm y) := hcircle.dist_le_mul _ _
+      _ = _ := congrArg ((‖R‖₊ : ℝ) * ·) hi
   have he : G '' (E '' I) = Metric.sphere (0 : Space 2) R := by
     calc
       _ = U '' (circleMap 0 R '' I) := by simp [G, Set.image_image, Function.comp_def]
@@ -209,7 +219,7 @@ theorem planar_circle_finite_rectifiable {R : ℝ} (hr : 0 < R) :
       _ = _ := by simpa using U.toIsometryEquiv.image_sphere (0 : ℂ) R
   refine ⟨⟨Metric.isClosed_sphere.measurableSet.nullMeasurableSet, fun _ => E '' I,
     fun _ => G, fun _ => ⟨_,hG.lipschitzOnWith⟩, ?_⟩, ?_⟩
-  · simp [he]
+  · simp only [he, Set.iUnion_const, Set.sdiff_self, measure_empty]
   · have hraw : (Measure.hausdorffMeasure (1 : ℝ)) (E '' I) ≠ ⊤ := by
       have hcpt := (isCompact_Icc.image E.continuous :
         IsCompact (E '' Set.Icc 0 (2*Real.pi)))
@@ -225,7 +235,7 @@ theorem planar_circle_finite_rectifiable {R : ℝ} (hr : 0 < R) :
       rw [ENNReal.rpow_one]; exact ENNReal.mul_ne_top ENNReal.coe_ne_top hraw) him
     simp only [hmeasure, Measure.euclideanHausdorffMeasure_def, Measure.smul_apply,
       ENNReal.smul_def, smul_eq_mul]
-    exact ENNReal.mul_ne_top ENNReal.coe_ne_top hrawFin
+    exact ENNReal.mul_ne_top ENNReal.coe_ne_top (by simpa only [Nat.cast_one] using hrawFin)
 
 theorem circle_blocks_ball {d : ℕ} {R : ℝ} (hr : 0 < R) :
     BlocksLines (Metric.closedBall (0 : Space d) R) (Metric.sphere 0 R) := by

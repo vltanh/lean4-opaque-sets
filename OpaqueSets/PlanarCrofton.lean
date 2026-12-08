@@ -18,7 +18,7 @@ private noncomputable abbrev planeToComplex := Complex.orthonormalBasisOneI.repr
 /-- Signed perpendicular offset from a line with direction angle θ. -/
 noncomputable def lineOffset (θ : ℝ) : Space 2 →ₗ[ℝ] ℝ :=
   (sin θ • Complex.reCLM.toLinearMap - cos θ • Complex.imCLM.toLinearMap).comp
-    planeToComplex.toLinearEquiv.toLinearMap
+    Complex.orthonormalBasisOneI.repr.symm.toLinearEquiv.toLinearMap
 
 private theorem lineOffset_eval (θ : ℝ) (x : Space 2) :
     lineOffset θ x = sin θ * (planeToComplex x).re - cos θ * (planeToComplex x).im := rfl
@@ -27,20 +27,21 @@ private theorem lineOffset_eval (θ : ℝ) (x : Space 2) :
 every ambient dimension, as can be checked on the unit interval. -/
 theorem hmeasure_one_eq_raw {d : ℕ} :
     (hmeasure 1 : Measure (Space d)) = hausdorffMeasure (1 : ℝ) := by
-  let C := addHaarScalarFactor (volume : Measure (Space 1))
-    (hausdorffMeasure (1 : ℝ) : Measure (Space 1))
   have hreal : (euclideanHausdorffMeasure 1 : Measure ℝ) = volume := by
     simpa using (InnerProductSpace.euclideanHausdorffMeasure_eq_volume (V := ℝ))
   have h := congrArg (fun μ : Measure ℝ => μ (Icc 0 1)) hreal
-  have hC : C = 1 := by
+  have hunit : (hausdorffMeasure ((1 : ℕ) : ℝ) : Measure ℝ) (Icc 0 1) = 1 := by
+    rw [Nat.cast_one, hausdorffMeasure_real, Real.volume_Icc]
+    norm_num
+  have hC : addHaarScalarFactor (volume : Measure (Space 1))
+      (hausdorffMeasure ((1 : ℕ) : ℝ) : Measure (Space 1)) = 1 := by
     apply ENNReal.coe_injective
-    change (C : ℝ≥0∞) = 1
-    simpa [C, euclideanHausdorffMeasure_def, Measure.smul_apply, hausdorffMeasure_real,
-      Real.volume_Icc, ENNReal.smul_def, smul_eq_mul] using h
-  change euclideanHausdorffMeasure 1 = _
-  rw [euclideanHausdorffMeasure_def]
-  change C • _ = _
-  rw [hC,one_smul]
+    change ((addHaarScalarFactor (volume : Measure (Space 1))
+      (hausdorffMeasure ((1 : ℕ) : ℝ) : Measure (Space 1)) : NNReal) : ℝ≥0∞) = 1
+    rw [euclideanHausdorffMeasure_def, Measure.coe_nnreal_smul_apply, hunit, mul_one, Real.volume_Icc] at h
+    norm_num at h ⊢
+    exact h
+  rw [hmeasure, euclideanHausdorffMeasure_def, hC, one_smul, Nat.cast_one]
 
 theorem hmeasure_segment {d : ℕ} (a b : Space d) :
     hmeasure 1 (segment ℝ a b) = edist a b := by
@@ -193,9 +194,11 @@ theorem one_le_segmentLineHits_of_blocks {ι : Type*} (s : Finset ι) (a b : ι 
   unfold segmentLineHits
   calc
     (1:ℝ) = (lineOffset θ '' segment ℝ (a i) (b i)).indicator (fun _ => (1:ℝ)) t :=
-      (Set.indicator_of_mem ht _).symm
-    _ ≤ _ := Finset.single_le_sum (fun j _ => by
-      by_cases hj : t ∈ lineOffset θ '' segment ℝ (a j) (b j) <;> simp [hj]) hi
+      (Set.indicator_of_mem ht (fun _ => (1 : ℝ))).symm
+    _ ≤ _ := Finset.single_le_sum (f := fun j =>
+        (lineOffset θ '' segment ℝ (a j) (b j)).indicator (fun _ => (1 : ℝ)) t)
+      (fun j _ => by
+        by_cases hj : t ∈ lineOffset θ '' segment ℝ (a j) (b j) <;> simp [hj]) hi
 
 /-- The exact Jones excess of a segment union for a body whose frontier
 is also a segment union. A line contributes one per hit barrier piece and
@@ -271,11 +274,19 @@ theorem triangle_segment_excess {ι : Type*} (s : Finset ι) (a b : ι → Space
   have hzx := shadow_continuous z x
   have hsI := (continuous_finsetSum s (fun i _ => shadow_continuous (a i) (b i))).intervalIntegrable
     (μ := volume) 0 π
-  rw [intervalIntegral.integral_sub hsI ((((hxy.add hyz).add hzx).div_const 2).intervalIntegrable ..),
-    intervalIntegral.integral_div, intervalIntegral.integral_add ((hxy.add hyz).intervalIntegrable ..)
-      (hzx.intervalIntegrable ..), intervalIntegral.integral_add (hxy.intervalIntegrable ..)
-      (hyz.intervalIntegrable ..), crofton_segment, crofton_segment, crofton_segment,
-    crofton_finite_segments s a b hd]
+  let F (p q : Space 2) (θ : ℝ) := volume.real (lineOffset θ '' segment ℝ p q)
+  have hsum : IntervalIntegrable (fun θ => F x y θ + F y z θ + F z x θ) volume 0 π :=
+    ((hxy.intervalIntegrable ..).add (hyz.intervalIntegrable ..)).add (hzx.intervalIntegrable ..)
+  have hdivision : IntervalIntegrable (fun θ => (F x y θ + F y z θ + F z x θ) / 2) volume 0 π :=
+    hsum.div_const 2
+  have hab : IntervalIntegrable (fun θ => F x y θ + F y z θ) volume 0 π :=
+    (hxy.intervalIntegrable ..).add (hyz.intervalIntegrable ..)
+  change (∫ θ in 0..π, (∑ i ∈ s, F (a i) (b i) θ) -
+    (F x y θ + F y z θ + F z x θ) / 2) = _
+  rw [intervalIntegral.integral_sub hsI hdivision, intervalIntegral.integral_div,
+    intervalIntegral.integral_add hab (hzx.intervalIntegrable ..),
+    intervalIntegral.integral_add (hxy.intervalIntegrable ..) (hyz.intervalIntegrable ..)]
+  rw [crofton_segment, crofton_segment, crofton_segment, crofton_finite_segments s a b hd]
   simp only [Measure.real, hmeasure_segment, edist_dist, ENNReal.toReal_ofReal dist_nonneg]
   ring
 
@@ -305,7 +316,10 @@ private theorem segment_section_subsingleton {a b : Space 2} {θ t : ℝ}
   obtain ⟨u,_,rfl⟩ := hx
   obtain ⟨v,_,rfl⟩ := hy
   have hpar : u = v := AffineMap.lineMap_injective ℝ hne (by
-    simpa only [← (lineOffset θ).toAffineMap.apply_lineMap] using hxt.trans hyt.symm)
+    have h : (lineOffset θ).toAffineMap (AffineMap.lineMap a b u) =
+        (lineOffset θ).toAffineMap (AffineMap.lineMap a b v) := hxt.trans hyt.symm
+    rw [(lineOffset θ).toAffineMap.apply_lineMap, (lineOffset θ).toAffineMap.apply_lineMap] at h
+    exact h)
   rw [hpar]
 
 /-- At each fixed angle, almost every offset counts distinct intersection
@@ -348,14 +362,18 @@ theorem segmentLineHits_ae_eq_ncard {ι : Type*} (s : Finset ι) (a b : ι → S
   rw [hU]
   refine ⟨s.finite_toSet.biUnion hfin,?_⟩
   have hcard : (⋃ i ∈ s, J i).ncard = ∑ i ∈ s, (J i).ncard := by
-    simpa only [Finset.mem_coe, finsum_mem_coe_finset] using s.finite_toSet.ncard_biUnion hfin hdis
+    have hc := s.finite_toSet.ncard_biUnion hfin hdis
+    rw [finsum_mem_coe_finset] at hc
+    exact hc
   rw [hcard,Nat.cast_sum]
+  unfold segmentLineHits
   apply Finset.sum_congr rfl
   intro i hi
   by_cases hm : t ∈ lineOffset θ '' L i
   · obtain ⟨x,hx,hxt⟩ := hm
     have hJ : J i = {x} := (hsing i hi).eq_singleton_of_mem ⟨hx,hxt⟩
-    rw [hJ, Set.ncard_singleton, Nat.cast_one, Set.indicator_of_mem ⟨x,hx,hxt⟩]
+    have hm : t ∈ lineOffset θ '' L i := ⟨x, hx, hxt⟩
+    rw [hJ, Set.ncard_singleton, Nat.cast_one, Set.indicator_of_mem hm]
   · have hJ : J i = ∅ := Set.eq_empty_iff_forall_notMem.mpr (fun x hx => hm ⟨x,hx.1,hx.2⟩)
     rw [hJ,Set.ncard_empty,Nat.cast_zero, Set.indicator_of_notMem hm]
 
@@ -484,14 +502,15 @@ private theorem reduce_pieces (s : Finset SegmentPair) :
       exact (sub B C hc).2
     refine ⟨insert A v,?_,?_⟩
     · intro C hC D hD hne
-      rcases Finset.mem_insert.mp hC with rfl|hC
-      · rcases Finset.mem_insert.mp hD with rfl|hD
+      simp only [Finset.mem_coe, Finset.mem_insert] at hC hD
+      rcases hC with rfl | hCv
+      · rcases hD with rfl | hDv
         · exact (hne rfl).elim
-        · simpa only [inter_comm] using hcross D hD
-      rcases Finset.mem_insert.mp hD with rfl|hD
-      · exact hcross C hC
-      obtain ⟨P,hP,hCP⟩ := (hv C).mp hC
-      obtain ⟨Q,hQ,hDQ⟩ := (hv D).mp hD
+        · simpa only [inter_comm] using hcross D hDv
+      rcases hD with rfl | hDv
+      · exact hcross C hCv
+      obtain ⟨P,hP,hCP⟩ := (hv C).mp hCv
+      obtain ⟨Q,hQ,hDQ⟩ := (hv D).mp hDv
       by_cases hpq : P = Q
       · subst Q
         exact good P hCP hDQ hne

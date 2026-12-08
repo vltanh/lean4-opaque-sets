@@ -77,7 +77,9 @@ noncomputable def haarSliceData {m : ℕ} {K B : Set (Space (m+2))} {a : Fin (m+
   factor_pos := F.pos
   factor_le_one := F.le_one
   minor_nonneg := haarSliceMinor_nonneg m
-  profile_nonneg := fun Q y => profile_nonnegative (norm_nonneg _)
+  profile_nonneg := by
+    intro Q y
+    exact profile_nonnegative (norm_nonneg _)
   barrier_finite := hfin
   boundary_finite := fullBody_surface_finite hK
   sections := by

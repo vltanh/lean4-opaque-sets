@@ -41,7 +41,8 @@ private theorem dual_turn (A : Space 2 ≃ₗ[ℝ] Space 2) (v : Space 2) :
   apply ext_inner_right ℝ
   intro z
   change ⟪A.toLinearMap.adjoint (turn (A v)), z⟫_ℝ = _
-  rw [LinearMap.adjoint_inner_left,real_inner_smul_left,turn_det]
+  rw [LinearMap.adjoint_inner_left, real_inner_smul_left]
+  exact turn_det A v z
 
 private theorem directional_width_bounds {K : Set (Space 2)} (hb : Bornology.IsBounded K)
     (hn : K.Nonempty) (u : Space 2) (hu : ‖u‖=1) {c r : ℝ}

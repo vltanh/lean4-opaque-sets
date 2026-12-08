@@ -19,7 +19,8 @@ private theorem enlarge_for_power (a : ℝ) (ha : 0 ≤ a) (k : ℕ) {δ : ℝ�
     ENNReal.continuous_ofReal.comp (continuous_id.pow k)
   have ht : Tendsto (fun x : ℝ => ENNReal.ofReal (x^k)) (𝓝[>] a) (𝓝 (ENNReal.ofReal (a^k))) :=
     hc.continuousAt.continuousWithinAt
-  obtain ⟨b,hb,hm⟩ := ((self_mem_nhdsWithin : ∀ᶠ x in 𝓝[>] a, a < x).and
+  have hgt : ∀ᶠ x in 𝓝[>] a, a < x := self_mem_nhdsWithin
+  obtain ⟨b, hb, hm⟩ := (hgt.and
     (ht.eventually_lt_const (ENNReal.lt_add_right ENNReal.ofReal_ne_top hδ))).exists
   exact ⟨b,hb,hm.le⟩
 
@@ -39,7 +40,9 @@ theorem open_cube_cover {k : ℕ} (S : Set (Fin k → ℝ)) {ε : ℝ≥0∞} (h
   obtain ⟨δ,hδ,hbudget⟩ := ENNReal.exists_pos_sum_of_countable' hhalf T
   choose b hb hpow using fun t : T =>
     enlarge_for_power (2*r t) (mul_nonneg zero_le_two (hr t t.property).le) k (hδ t).ne'
-  refine ⟨T,fun t => b t/2,hT,hsub,fun t => by linarith [hb t,hr t t.property],?_,?_⟩
+  have hrpos (t : T) : 0 < r t := hr t t.property
+  refine ⟨T, fun t => b t / 2, hT, hsub, fun t => ?_, ?_, ?_⟩
+  · exact half_pos ((mul_pos zero_lt_two (hrpos t)).trans (hb t))
   · intro x hx
     obtain ⟨t,ht,hx'⟩ := mem_iUnion₂.mp (hcover hx)
     exact mem_iUnion.mpr ⟨⟨t,ht⟩,mem_ball.mpr
@@ -48,7 +51,7 @@ theorem open_cube_cover {k : ℕ} (S : Set (Fin k → ℝ)) {ε : ℝ≥0∞} (h
       simpa only [Fintype.card_fin] using Real.volume_pi_closedBall (t : Fin k → ℝ) (hr t t.property).le
     calc
       _ = ∑' t, ENNReal.ofReal ((b t)^k) := tsum_congr fun t => by rw [show 2*(b t/2) = b t by ring]
-      _ ≤ ∑' t, (ENNReal.ofReal ((2*r t)^k)+δ t) := tsum_le_tsum hpow
+      _ ≤ ∑' t : T, (ENNReal.ofReal ((2*r t)^k)+δ t) := tsum_le_tsum hpow
       _ = (∑' t : T, volume (closedBall (t : Fin k → ℝ) (r t))) + ∑' t, δ t := by
         simp only [ENNReal.tsum_add,hv]
       _ ≤ (volume S+ε/2)+ε/2 := add_le_add hcost hbudget.le
@@ -62,8 +65,9 @@ theorem null_open_ball_cover {m n : ℕ} (S : Set (Space n)) (hS : hmeasure (m+1
       (∑' i, ENNReal.ofReal ((r i)^(m+1))) ≤ ε := by
   classical
   have hH : Measure.hausdorffMeasure ((m+1 : ℕ) : ℝ) S = 0 := by
-    simpa [hmeasure,Measure.euclideanHausdorffMeasure_def,Measure.smul_apply,ENNReal.smul_def,
-      smul_eq_mul,Measure.addHaarScalarFactor_volume_hausdorffMeasure_ne_zero] using hS
+    simpa only [hmeasure, Measure.euclideanHausdorffMeasure_def, smul_apply,
+      Measure.nnreal_smul_coe_apply, mul_eq_zero, ENNReal.coe_eq_zero,
+      Measure.addHaarScalarFactor_volume_hausdorffMeasure_ne_zero, false_or] using hS
   have hhalf : 0 < ε/2 := ENNReal.half_pos he
   rw [Measure.hausdorffMeasure_apply] at hH
   have hsmall := (le_iSup₂ (1 : ℝ≥0∞) zero_lt_one).trans_lt (hH.trans_lt hhalf)
@@ -73,9 +77,10 @@ theorem null_open_ball_cover {m n : ℕ} (S : Set (Space n)) (hS : hmeasure (m+1
     apply lt_of_le_of_lt _ hterms
     apply tsum_le_tsum
     intro i
+    change a i ^ (m + 1) ≤ ⨆ (_ : (U i).Nonempty), a i ^ ((m + 1 : ℕ) : ℝ)
     by_cases hn : (U i).Nonempty
-    · simp [a,hn,ENNReal.rpow_natCast]
-    · simp [a,Set.not_nonempty_iff_eq_empty.mp hn]
+    · simp only [iSup_pos hn, ENNReal.rpow_natCast, le_refl]
+    · simp [a, Set.not_nonempty_iff_eq_empty.mp hn]
   have hfin i : a i ≠ ∞ := ne_top_of_le_ne_top ENNReal.one_ne_top (hdiam i)
   obtain ⟨δ,hδ,hb⟩ := ENNReal.exists_pos_sum_of_countable' hhalf.ne' ℕ
   choose r hr hpow using fun i => enlarge_for_power (a i).toReal ENNReal.toReal_nonneg

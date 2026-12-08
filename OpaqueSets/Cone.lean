@@ -1,17 +1,12 @@
 module
 
-public import Mathlib
+public import OpaqueSets.Defs
 
 @[expose] public section
 
 /-! Lines meeting the solid cone, including lines in the plane of its base. -/
 
 namespace OpaqueSets
-
-/-- Every affine line through any point of `K` meets `B`. The nonzero direction
-ensures that singleton sets are not treated as affine lines. -/
-def BlocksLines {V : Type*} [AddCommGroup V] [Module ℝ V] (K B : Set V) : Prop :=
-  ∀ p ∈ K, ∀ v : V, v ≠ 0 → ∃ t : ℝ, p + t • v ∈ B
 
 /-- A change of linear coordinates followed by a translation preserves opacity. -/
 theorem BlocksLines.affineImage {V W : Type*} [AddCommGroup V] [Module ℝ V]
@@ -27,14 +22,6 @@ theorem BlocksLines.affineImage {V W : Type*} [AddCommGroup V] [Module ℝ V]
   exact ⟨t, p + t • e.symm v, ht, by simp [add_assoc]⟩
 
 section Cone
-
-/-- Solid cone of height one over the closed unit ball in `E`. -/
-def unitSolidCone (E : Type*) [NormedAddCommGroup E] : Set (E × ℝ) :=
-  {p | 0 ≤ p.2 ∧ ‖p.1‖ + p.2 ≤ 1}
-
-/-- The sloping side of the cone, including its apex and the rim of its base. -/
-def unitConeLateral (E : Type*) [NormedAddCommGroup E] : Set (E × ℝ) :=
-  {p | 0 ≤ p.2 ∧ ‖p.1‖ + p.2 = 1}
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 

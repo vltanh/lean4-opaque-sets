@@ -88,12 +88,14 @@ theorem sharpLower_of_planarWidth (hplane : PlanarWidthEstimate (1 / 10^700)) : 
       push_cast <;> ring
   let φ (x : Space (m+2)) := ∑ i, ((U (x-c) i)/a i)^2
   have hφ : Continuous φ := by unfold φ; fun_prop
+  have hsub : {x | φ x < 1} ⊆ K := fun x hx =>
+    hin (show φ x ≤ 1 from (show φ x < 1 from hx).le)
   have hc : c ∈ interior K :=
-    interior_maximal (fun x (hx : φ x < 1) => hin hx.le) (isOpen_lt hφ continuous_const)
-      (show φ c < 1 by simp [φ])
+    interior_maximal hsub (isOpen_lt hφ continuous_const) (show φ c < 1 by simp [φ])
   rw [← rectangleInf_eq_barrierInf hK.1]
   apply le_sInf
   rintro M ⟨ι,I,F,hop,hF,rfl⟩
+  letI : Fintype ι := I
   let g := coefficient m (1 / 10^700)*shape a
   let S := (hmeasure (m+1)).real (frontier K)
   let B := ∑ i, (hmeasure (m+1)).real (F i)
@@ -113,8 +115,9 @@ theorem sharpLower_of_planarWidth (hplane : PlanarWidthEstimate (1 / 10^700)) : 
     linarith only [h,hS]
   have hlim : Tendsto (fun t : ℝ => t^(m+2)*g+t^(m+1)*S/2) (𝓝[<] 1) (𝓝 (g+S/2)) := by
     have hc' : Continuous (fun t : ℝ => t^(m+2)*g+t^(m+1)*S/2) := by fun_prop
-    simpa using (hc'.continuousAt.continuousWithinAt :
-      ContinuousWithinAt _ (Iio (1 : ℝ)) 1)
+    have hvalue : (1 : ℝ)^(m+2)*g+(1 : ℝ)^(m+1)*S/2 = g+S/2 := by simp
+    rw [← hvalue]
+    exact hc'.continuousAt.continuousWithinAt
   have hreal : g+S/2 ≤ B := by
     apply le_of_tendsto hlim
     filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds
@@ -124,7 +127,7 @@ theorem sharpLower_of_planarWidth (hplane : PlanarWidthEstimate (1 / 10^700)) : 
   · rw [ht]; exact le_top
   have hfinite (i) : hmeasure (m+1) (F i) ≠ ∞ := by
     apply ne_top_of_le_ne_top ht
-    exact Finset.single_le_sum (fun j _ => zero_le (hmeasure (m+1) (F j))) (Finset.mem_univ i)
+    exact Finset.single_le_sum (fun j _ => bot_le (a := hmeasure (m+1) (F j))) (Finset.mem_univ i)
   have hhs := fullBody_surface_finite hK
   have hhalf : hmeasure (m+1) (frontier K)/2 ≠ ∞ := by finiteness
   have hnon : 0 ≤ g := by
@@ -136,6 +139,8 @@ theorem sharpLower_of_planarWidth (hplane : PlanarWidthEstimate (1 / 10^700)) : 
   apply (ENNReal.toReal_le_toReal (ENNReal.add_ne_top.mpr ⟨hhalf,ENNReal.ofReal_ne_top⟩) ht).mp
   rw [ENNReal.toReal_add hhalf ENNReal.ofReal_ne_top,ENNReal.toReal_div,ENNReal.toReal_ofNat,
     ENNReal.toReal_ofReal hnon,ENNReal.toReal_sum (fun i _ => hfinite i)]
-  simpa only [add_comm] using hreal
+  change S / 2 + g ≤ B
+  rw [add_comm]
+  exact hreal
 
 end OpaqueSets

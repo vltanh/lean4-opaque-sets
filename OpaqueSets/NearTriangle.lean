@@ -102,8 +102,9 @@ private theorem affine_triangle_inverse_bound (e : Space 2 ≃ᵃ[ℝ] Space 2)
     obtain ⟨q,hq',hq⟩ := hin (mem_closedBall_self (by norm_num : (0:ℝ)≤1/2))
     have hback : e.linear (p-q) = (1/2:ℝ) • u := by
       change e.toAffineMap.linear (p-ᵥ q)=_
-      rw [AffineMap.linear_apply_vsub,he,hq]
-      simp
+      rw [AffineMap.linear_apply_vsub]
+      change e p - e q = _
+      rw [he, hq, sub_zero]
     have hb := congrArg e.linear.symm hback
     simp only [e.linear.symm_apply_apply,map_smul] at hb
     have hn := norm_sub_le p q
@@ -199,8 +200,11 @@ theorem normalized_near_triangle_gap {K : Set (Space 2)} (hK : FullBody K)
     change S≤_ at hper
     have hs12 : S≤12 := by linarith [hside _ _ ha hb',hside _ _ hb' hc',hside _ _ hc' ha]
     have hp0 : 0≤P := ENNReal.toReal_nonneg
-    nlinarith only [hcompare,hs12,mul_le_mul_of_nonneg_right ht' hp0]
+    have hpH : (1 / 2 : ℝ) * P ≤ t * P := mul_le_mul_of_nonneg_right ht' hp0
+    have hp12 := hpH.trans (hcompare.trans hs12)
+    linarith only [hp12]
   have hmono := ENNReal.toReal_mono hBK (barrierInf_mono hsub)
+  change (barrierInf T).toReal ≤ (barrierInf K).toReal at hmono
   have hdpos := abs_pos.mpr e.linear.isUnit_det'.ne_zero
   have hfactor : (1/4:ℝ)^3/400 ≤ (1/4:ℝ)^3/|e.linear.toLinearMap.det| :=
     div_le_div_of_nonneg_left (by positivity) hdpos hdet
@@ -208,7 +212,12 @@ theorem normalized_near_triangle_gap {K : Set (Space 2)} (hK : FullBody K)
   change S/2+_≤_ at hgap
   change 1/10^700 ≤ (barrierInf K).toReal-P/2
   dsimp only [t,δ] at hcompare
-  linarith only [hcompare,hPbound,hgap,hmono,hlow]
+  have hpow : 1 / (10 : ℝ)^700 ≤ 1 / (10 : ℝ)^18 :=
+    div_le_div_of_nonneg_left zero_le_one (by positivity)
+      (pow_le_pow_right₀ (by norm_num) (by decide))
+  have hgnum : 1 / 10^700 + 50 / 10^18 ≤ (1 / 4 : ℝ)^3 / 400 * (166 / 10^6) :=
+    (add_le_add_left hpow _).trans (by norm_num)
+  linarith only [hcompare, hPbound, hgap, hmono, hlow, hgnum]
 
 /-- Appendix A's two approximation errors combine by convexity: a neighborhood
 of a convex triangle contains the hull of all selected contacts that it contains. -/
@@ -221,12 +230,19 @@ theorem normalized_near_contact_triangle_gap {K V : Set (Space 2)} (hK : FullBod
   let T := convexHull ℝ ({p,q,r}:Set (Space 2))
   let ε : ℝ := 1/10^20
   have hTC : Convex ℝ T := convex_convexHull _ _
-  have hTK : T⊆K := convexHull_min (by simpa using And.intro (hV hp) ⟨hV hq,hV hr⟩) hK.2.1
+  have hTK : T ⊆ K := by
+    apply convexHull_min _ hK.2.1
+    intro y hy
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
+    rcases hy with rfl | rfl | rfl
+    · exact hV hp
+    · exact hV hq
+    · exact hV hr
   have hV' : V ⊆ T+closedBall 0 ε := by
     intro x hx
     obtain ⟨z,hz,hd⟩ := hcontact x hx
-    refine ⟨z,hz,x-z,?_,by abel⟩
-    simpa only [mem_closedBall,dist_zero_right,dist_eq_norm] using hd
+    refine ⟨z, hz, x - z, ?_, by abel⟩
+    simpa only [mem_closedBall, dist_zero_right, dist_eq_norm, sub_zero, ε] using hd
   have hQT := convexHull_min hV' (hTC.add (convex_closedBall 0 ε))
   apply normalized_near_triangle_gap hK hin hout p q r hTK
   intro x hx

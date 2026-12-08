@@ -16,7 +16,7 @@ open scoped ENNReal BigOperators InnerProductSpace
 theorem joinHeight_inner {k : ℕ} (x y : Space k) (s t : ℝ) :
     ⟪joinHeight x s, joinHeight y t⟫_ℝ = ⟪x,y⟫_ℝ + s*t := by
   rw [PiLp.inner_apply, Fin.sum_univ_castSucc, PiLp.inner_apply]
-  simp only [joinHeight_first, joinHeight_last, Real.inner_apply] <;> ring
+  simp only [joinHeight_first, joinHeight_last, Real.inner_apply]
 
 theorem joinHeight_norm_sq {k : ℕ} (x : Space k) (t : ℝ) :
     ‖joinHeight x t‖^2 = ‖x‖^2 + t^2 := by
@@ -34,7 +34,9 @@ noncomputable def sheetCoordinates (m : ℕ) : SheetParameter m ≃ₗᵢ[ℝ] S
   left_inv x := by
     apply WithLp.ofLp_injective 2
     exact Prod.ext (horizontalPart_join _ _) (joinHeight_last _ _)
-  right_inv := reconstruct_height
+  right_inv x := by
+    change joinHeight (horizontalPart x) (x (Fin.last m)) = x
+    exact reconstruct_height x
   map_add' x y := by
     ext i
     refine Fin.lastCases ?_ (fun j => ?_) i <;> simp
@@ -43,6 +45,7 @@ noncomputable def sheetCoordinates (m : ℕ) : SheetParameter m ≃ₗᵢ[ℝ] S
     refine Fin.lastCases ?_ (fun j => ?_) i <;> simp
   norm_map' x := by
     apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    change ‖joinHeight x.fst x.snd‖ ^ 2 = ‖x‖ ^ 2
     rw [joinHeight_norm_sq, WithLp.prod_norm_sq_eq_of_L2, Real.norm_eq_abs, sq_abs]
 
 /-- Linear parametrization of a graph with the given gradient. -/
@@ -65,7 +68,8 @@ theorem slopeGraph_jacobian_sq {k : ℕ} (v : Space k) :
     rw [Matrix.gram_apply]
     change ⟪joinHeight (b i) ⟪v,b i⟫_ℝ, joinHeight (b j) ⟪v,b j⟫_ℝ⟫_ℝ = _
     rw [joinHeight_inner, orthonormal_iff_ite.mp b.orthonormal i j]
-    simp [b, Matrix.one_apply, Matrix.mul_apply, Matrix.replicateCol_apply, Matrix.replicateRow_apply]
+    simp [b, Matrix.one_apply, Matrix.mul_apply, Matrix.replicateCol_apply, Matrix.replicateRow_apply,
+      EuclideanSpace.inner_single_right]
   have h : (slopeGraph v).normDet ^ 2 = (Matrix.gram ℝ (fun i => slopeGraph v (b i))).det :=
     (slopeGraph v).normDet_sq_eq_det_gram b
   rw [h, hGram, Matrix.det_one_add_replicateCol_mul_replicateRow, EuclideanSpace.real_norm_sq_eq]
@@ -80,18 +84,18 @@ noncomputable def faceMap {m : ℕ} (v : Space (m+1)) (d : ℝ) :
 private theorem faceMap_apply {m : ℕ} (v : Space (m+1)) (d : ℝ) (y : Space m) (t : ℝ) :
     faceMap v d (WithLp.toLp 2 (y,t)) =
       joinHeight (joinHeight y t) (d+⟪v, joinHeight y t⟫_ℝ) := by
+  change joinHeight (joinHeight y t) ⟪v, joinHeight y t⟫_ℝ +
+    joinHeight (0 : Space (m+1)) d = _
   ext i
-  refine Fin.lastCases ?_ (fun j => ?_) i
-  · change (joinHeight (joinHeight y t) _ + joinHeight (0 : Space (m+1)) d) (Fin.last (m+1)) = _
-    simp [add_comm]
-  · change (joinHeight (joinHeight y t) _ + joinHeight (0 : Space (m+1)) d) j.castSucc = _
-    simp
+  refine Fin.lastCases ?_ (fun j => ?_) i <;> simp [add_comm]
 
 private theorem faceMap_jacobian {m : ℕ} (v : Space (m+1)) (d : ℝ) :
     (faceMap v d).linear.normDet = Real.sqrt (1+‖v‖^2) := by
   change ((slopeGraph v).comp (sheetCoordinates m).toLinearEquiv.toLinearMap).normDet = _
+  have hd : (sheetCoordinates m).toLinearEquiv.toLinearMap.normDet = 1 :=
+    (sheetCoordinates m).toLinearIsometry.normDet_eq_one
   rw [LinearMap.normDet_comp_of_finrank_eq _ _ (sheetCoordinates m).toLinearEquiv.finrank_eq,
-    (sheetCoordinates m).toLinearIsometry.normDet_eq_one, mul_one, ← slopeGraph_jacobian_sq,
+    hd, mul_one, ← slopeGraph_jacobian_sq,
     Real.sqrt_sq (slopeGraph v).normDet_nonneg]
 
 private theorem faceMap_fiber_jacobian {m : ℕ} (v : Space (m+1)) (d : ℝ) :
@@ -149,10 +153,14 @@ theorem affine_graph_section_data {m : ℕ} (v : Space (m+1)) (d : ℝ)
         rw [faceMap_apply, reconstruct_height, ← hgraph z hz, reconstruct_height]
       exact ⟨p, show A p ∈ F by rwa [hAz], hAz⟩
   constructor
-  · simp only [← heq, sheetPatch_fiber_measure A (faceOffset m).toAffineMap hπ D]
-    exact (measurable_const.mul (measurable_measure_prodMk_left (ν:=volume) hD)).aemeasurable
+  · change AEMeasurable (fun y : Space m =>
+      hmeasure 1 (F ∩ (faceOffset m).toAffineMap ⁻¹' {y})) volume
+    simp only [← heq, sheetPatch_fiber_measure A (faceOffset m).toAffineMap hπ D]
+    exact (measurable_const.mul (measurable_measure_prodMk_left (ν := volume) hD)).aemeasurable
   have h := affineSheet_coarea A (faceOffset m).toAffineMap hπ D hD.nullMeasurableSet
   rw [heq, faceMap_jacobian, faceMap_fiber_jacobian] at h
+  change ENNReal.ofReal (Real.sqrt (1+‖v‖^2)) *
+      (∫⁻ y : Space m, hmeasure 1 (F ∩ ((faceOffset m) ⁻¹' {y}))) = _ at h
   have hp : 0 < Real.sqrt (1+‖v‖^2) := by positivity
   have hpos := (ENNReal.ofReal_pos.mpr hp).ne'
   rw [ENNReal.ofReal_div_of_pos hp, div_eq_mul_inv]

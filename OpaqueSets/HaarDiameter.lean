@@ -62,7 +62,7 @@ theorem haarSliceMinor_mul_norm_le {m : ℕ} (Q : FrameOrthogonal (m+2)) (z : Sp
     ring
   have h := (area_le_norm_mul (shortBlock Q z) (shortBlock Q w)).trans
     (mul_le_mul_of_nonneg_left (shortBlock_norm_le Q w) (norm_nonneg _))
-  rw [harea,abs_mul,abs_of_nonneg (sq_nonneg _),hdet,hw,pow_two,← mul_assoc] at h
+  rw [harea,abs_mul,abs_of_nonneg (sq_nonneg ‖z‖),hdet,hw,pow_two,← mul_assoc] at h
   exact (le_of_mul_le_mul_right h hz)
 
 theorem planeBlock_diagonal_norm_le {m : ℕ} (a : Fin (m+2) → ℝ) (ha : ∀ i, 0<a i)

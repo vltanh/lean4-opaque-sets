@@ -33,10 +33,8 @@ theorem BlocksLines.tanakaOpaque {K B : Set (Space 2)} (hb : BlocksLines K B) :
 /-- Parametrizing a straight segment traverses exactly its endpoint distance. -/
 theorem segment_eVariation (a b : Space 2) :
     eVariationOn (AffineMap.lineMap a b : ℝ → Space 2) (Icc 0 1) = edist a b := by
-  have hLip : LipschitzWith (nndist a b) (AffineMap.lineMap a b : ℝ → Space 2) := by
-    apply LipschitzWith.of_dist_le_mul
-    intro x y
-    rw [AffineMap.dist_lineMap_lineMap, ← dist_nndist, mul_comm]
+  have hLip : LipschitzWith (nndist a b) (AffineMap.lineMap a b : ℝ → Space 2) :=
+    lipschitzWith_lineMap a b
   have hid : eVariationOn (id : ℝ → ℝ) (Icc 0 1) = 1 := by
     simpa using (monotone_id.monotoneOn (s := (univ : Set ℝ))).eVariationOn_eq
       (a := (0:ℝ)) (b := 1) (mem_univ _) (mem_univ _)
@@ -162,7 +160,10 @@ theorem equilateral_edge_data :
   have hAB : dist A B = 1 := by
     have h := dist_sq_eq A B
     simp [A,B] at h
-    nlinarith [dist_nonneg (x := A) (y := B)]
+    change dist (mkE2 0 0) (mkE2 1 0) = 1
+    rcases h with h | h
+    · exact h
+    · exact (by linarith [dist_nonneg (x := mkE2 0 0) (y := mkE2 1 0)] : False).elim
   have hBC : dist B C = 1 := by
     have h := dist_sq_eq B C
     simp [B,C,← show k = Real.sqrt 3 from rfl] at h
@@ -181,11 +182,14 @@ theorem equilateral_frontier_le_three : hmeasure 1 (frontier unitEquilateralTria
   let B := mkE2 1 0
   let C := mkE2 (1/2) (Real.sqrt 3/2)
   obtain ⟨hfront,hAB,hBC,hAC⟩ := equilateral_edge_data
+  change dist A B = 1 at hAB
+  change dist B C = 1 at hBC
+  change dist A C = 1 at hAC
   calc
     _ ≤ _ := measure_mono hfront
     _ ≤ hmeasure 1 (segment ℝ A B ∪ segment ℝ B C) + hmeasure 1 (segment ℝ A C) := measure_union_le _ _
     _ ≤ (hmeasure 1 (segment ℝ A B) + hmeasure 1 (segment ℝ B C)) + hmeasure 1 (segment ℝ A C) :=
-      add_le_add_right (measure_union_le _ _) _
+      add_le_add_left (measure_union_le _ _) _
     _ = _ := by simp only [hmeasure_segment,edist_dist,hAB,hBC,hAC]; norm_num
 
 /-- A strict unconditional Hausdorff Jones excess with an explicit constant

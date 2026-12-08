@@ -15,24 +15,6 @@ namespace OpaqueSets
 open MeasureTheory Set
 open scoped ENNReal
 
-/-- Averaged coarea and almost-everywhere section regularity for one finite
-competitor. All planes here are concrete affine isometries into the ambient
-Euclidean space. No Jones inequality is among these hypotheses. -/
-structure FixedBodyCoarea {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) (chart : Ω → Space m → PlaneChart m)
-    (K B : Set (Space (m+2))) where
-  factor : ℝ
-  pos : 0 < factor
-  le_one : factor ≤ 1
-  regular : ∀ᵐ ω ∂μ, ∀ᵐ y ∂(volume : Measure (Space m)),
-    let L := (chart ω y) ⁻¹' K
-    let T := (chart ω y) ⁻¹' B
-    L = ∅ ∨ (FullBody L ∧ Rectifiable 1 T ∧ hmeasure 1 T ≠ ⊤ ∧ 0 < Metric.diam L)
-  inner_integrable : ∀ᵐ ω ∂μ, Integrable (fun y => sectionExcess K B (chart ω y))
-  outer_integrable : Integrable (fun ω => ∫ y, sectionExcess K B (chart ω y)) μ
-  coarea : (∫ ω, (∫ y, sectionExcess K B (chart ω y)) ∂μ) =
-    factor * ((hmeasure (m+1)).real B - (hmeasure (m+1)).real (frontier K) / 2)
-
 /-- A body between two balls has an explicit barrier-independent Jones excess.
 For charts based at the nearest point of each parallel plane to the inner
 center, the center distance is precisely the offset length. -/

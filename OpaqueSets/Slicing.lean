@@ -21,58 +21,6 @@ namespace OpaqueSets
 open MeasureTheory Set
 open scoped ENNReal InnerProductSpace
 
-/-- Minimum width measured in all Euclidean unit normal directions. -/
-noncomputable def planeWidth (L : Set (Space 2)) : ℝ :=
-  sInf {w | ∃ u : Space 2, ‖u‖ = 1 ∧
-    w = sSup ((fun x => ⟪u, x⟫_ℝ) '' L) - sInf ((fun x => ⟪u, x⟫_ℝ) '' L)}
-
-/-- Width/diameter bound for the full class of finite planar competitors. -/
-def PlanarWidthEstimate (C : ℝ) : Prop :=
-  ∀ L T : Set (Space 2), FullBody L → Rectifiable 1 T →
-    hmeasure 1 T ≠ ⊤ → BlocksLines L T →
-    C * (planeWidth L)^2 / (8 * Metric.diam L) ≤
-      (hmeasure 1).real T - (hmeasure 1).real (frontier L) / 2
-
-abbrev PlaneChart (m : ℕ) := Space 2 →ᵃⁱ[ℝ] Space (m + 2)
-
-/-- Section length minus half of its planar boundary length. -/
-noncomputable def sectionExcess {m : ℕ} (K B : Set (Space (m+2)))
-    (e : PlaneChart m) : ℝ :=
-  (hmeasure 1).real (e ⁻¹' B) - (hmeasure 1).real (frontier (e ⁻¹' K)) / 2
-
-/-- Geometric inputs for one competitor. For a genuine disintegration, directions
-are Haar-distributed planes and offsets `Space m` parametrize their orthogonal
-complements isometrically. The factor in `coarea` is the same for competitor
-and surface. The radial profile vanishes outside the projected John ellipse;
-directions with zero minor require no diameter upper bound. -/
-structure SliceData {m : ℕ} (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω)
-    (K B : Set (Space (m+2))) (a : Fin (m+2) → ℝ) where
-  chart : Ω → Space m → PlaneChart m
-  minor : Ω → ℝ
-  profile : Ω → Space m → ℝ
-  factor : ℝ
-  factor_pos : 0 < factor
-  factor_le_one : factor ≤ 1
-  minor_nonneg : ∀ ω, 0 ≤ minor ω
-  profile_nonneg : ∀ ω y, 0 ≤ profile ω y
-  barrier_finite : hmeasure (m+1) B ≠ ⊤
-  boundary_finite : hmeasure (m+1) (frontier K) ≠ ⊤
-  sections : ∀ᵐ ω ∂μ, ∀ᵐ y ∂(volume : Measure (Space m)),
-    let L := (chart ω y) ⁻¹' K
-    let T := (chart ω y) ⁻¹' B
-    (L = ∅ ∧ profile ω y = 0) ∨
-      (FullBody L ∧ Rectifiable 1 T ∧ hmeasure 1 T ≠ ⊤ ∧ 0 < Metric.diam L ∧
-       4 * (shortest a)^2 * profile ω y ≤ (planeWidth L)^2 ∧
-       Metric.diam L * minor ω ≤ 2 * ((m : ℝ) + 2) * penultimate a)
-  profile_mass : ∀ᵐ ω ∂μ,
-    (2 / ((m : ℝ) + 2) * unitVolume m * longProduct a) * minor ω ≤
-      ∫ y, profile ω y
-  minor_moment : (∫ ω, (minor ω)^2 ∂μ) = 1 / ((m + 2).choose 2 : ℝ)
-  inner_integrable : ∀ᵐ ω ∂μ, Integrable (fun y => sectionExcess K B (chart ω y))
-  outer_integrable : Integrable (fun ω => ∫ y, sectionExcess K B (chart ω y)) μ
-  coarea : (∫ ω, (∫ y, sectionExcess K B (chart ω y)) ∂μ) =
-    factor * ((hmeasure (m+1)).real B - (hmeasure (m+1)).real (frontier K) / 2)
-
 /-- Combining the pointwise estimates before integration. No division by the
 minor is needed, including when the plane projection has rank less than two. -/
 theorem slicedWidthArithmetic {C s p n j r w d : ℝ}

@@ -1,6 +1,6 @@
 # Verification
 
-The toolchain and Mathlib release are `v4.36.0`. The independent [Challenge](../Palomar/Challenge.lean) imports Mathlib and elaborates with intentional `sorry` proofs. The [Solution](../Palomar/Solution.lean) imports the proof library.
+The toolchain and Mathlib release are `v4.36.0`. The independent [Challenge](../Palomar/Challenge.lean) imports Mathlib and uses `sorry` to mark the comparison targets. The [Solution](../Palomar/Solution.lean) proves those declarations from the library. Both environments use the [shared definition block](../OpaqueSets/Defs.lean).
 
 Run the checks from the repository root.
 
@@ -9,8 +9,9 @@ Run the checks from the repository root.
 | `lake exe cache get` | Fetches precompiled Mathlib artifacts at the pinned revision. |
 | `lake build` | Builds the proof library and the Palomar modules. |
 | `lake env lean scripts/Audit.lean` | Checks the library and Solution for dependencies on axioms other than `propext`, `Classical.choice`, and `Quot.sound`. |
-| `lake env lake comparator --config=Palomar/comparator.json` | Compares the Challenge and Solution statements and replays the Solution proofs. |
+| `python3 scripts/sync_challenge_defs.py --check` | Checks the Challenge's copy of the shared definitions. |
+| `lake env lake comparator --config=Palomar/comparator.json` | Compares the Challenge and Solution statements and replays the Solution proofs with Lean and NanoDa. |
 
-The full build has unresolved proof errors in the planar normalization, flat-face coarea, rectifiable chart, and cone-volume developments. Comparator reaches the Solution build and encounters the same errors. [PlanarAffineNormalization](../OpaqueSets/PlanarAffineNormalization.lean) · [FaceCoarea](../OpaqueSets/FaceCoarea.lean) · [RectifiableGraphs](../OpaqueSets/RectifiableGraphs.lean) · [JohnCompletion](../OpaqueSets/JohnCompletion.lean)
+The Solution export also passes verified replay with con-ron `v4.37.0-rc2`, the checker release pinned by the Palomar verifier for this toolchain.
 
-Kernel verification of the Solution and a successful Comparator run are required before submission. The [preflight workflow](../.github/workflows/palomar_preflight.yml) uses [Comparator configuration](../Palomar/comparator.json) and [formalization metadata](../Palomar/formalization.yaml) from the same commit.
+Palomar's hosted preflight fetches a public GitHub commit. The [preflight workflow](../.github/workflows/palomar_preflight.yml) uses the [Comparator configuration](../Palomar/comparator.json) and [formalization metadata](../Palomar/formalization.yaml) from that commit.

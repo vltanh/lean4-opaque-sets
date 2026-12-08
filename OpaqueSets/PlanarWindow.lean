@@ -89,11 +89,11 @@ theorem arbitrary_window_gap {K : Set (Space 2)} (F : List Seg) (hop : AlmostOpa
     rw [add_assoc]
     apply add_le_add
     · exact (lintegral_mono fun θ => hcov θ).trans (lintegral_unionProj_le _ F)
-    · exact (add_le_add_right (lintegral_mono fun θ => hcov θ) _).trans hsave
+    · exact (add_le_add_left (lintegral_mono fun θ => hcov θ) _).trans hsave
   let P := ∫⁻ θ in Icc (0:ℝ) Real.pi, volume (proj θ '' K)
   have H : ENNReal.ofReal (P.toReal+κ) ≤ ENNReal.ofReal (2*totalLen F) := by
     rw [ENNReal.ofReal_add ENNReal.toReal_nonneg hκ]
-    exact (add_le_add_right (ENNReal.ofReal_toReal_le (a := P)) _).trans hfull
+    exact (add_le_add_left (ENNReal.ofReal_toReal_le (a := P)) _).trans hfull
   have hr := (ENNReal.ofReal_le_ofReal_iff (by linarith [totalLen_nonneg F])).mp H
   change P.toReal/2+κ/2 ≤ _
   linarith

@@ -37,10 +37,13 @@ theorem normalized_planar_explicit_gap {K : Set (Space 2)} (hK : FullBody K)
     have hf := (finite_planar_costs hK.1 (hK.2.2.mono interior_subset) hK.2.1).1
     have hb := (ENNReal.ofReal_le_iff_le_toReal hf).mp h
     have hp := planar_cauchy_real_of_polytopes polygon_cauchy_perimeter hK
-    have hscale : contactScale^35=(1:ℝ)/10^700 := by norm_num [contactScale]
+    have hscale : contactScale ^ 35 = (1 : ℝ) / 10 ^ 700 := by
+      rw [contactScale, div_pow, one_pow, ← pow_mul]
     rw [hscale] at hb
     unfold planarJonesGap
-    linarith
+    apply (le_sub_iff_add_le).2
+    rw [add_comm]
+    exact (add_le_add (div_le_div_of_nonneg_right hp zero_le_two) le_rfl).trans hb
 
 /-- The width/diameter estimate holds for every rectifiable planar barrier
 of finite Hausdorff measure; no segment or enclosure hypothesis is imposed. -/
@@ -52,7 +55,9 @@ theorem planarWidth_unconditional : PlanarWidthEstimate (1/10^700) := by
   have ht := unrestricted_affine_jones_transport hQ e hs hmin
   have hmul : 0 ≤ s^3/|e.linear.toLinearMap.det| := by positivity
   have h₁ := mul_le_mul_of_nonneg_left hgap hmul
-  have h₂ := mul_le_mul_of_nonneg_right hfactor (by positivity : 0 ≤ (1:ℝ)/10^700)
+  have hconstant : 0 ≤ (1 : ℝ) / 10^700 :=
+    div_nonneg zero_le_one (pow_nonneg (by norm_num) _)
+  have h₂ := mul_le_mul_of_nonneg_right hfactor hconstant
   rw [← himage] at ht h₂
   have hb := ENNReal.toReal_mono hf (barrierInf_le_measure hr hop)
   change (barrierInf K).toReal ≤ (hmeasure 1).real B at hb

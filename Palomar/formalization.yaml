@@ -57,9 +57,9 @@ status:
     The comparison statements cover the sharp-order lower and upper bounds,
     the normalized planar estimate, the width inequality, the strict fixed-body
     gap, and the finite rectangular infimum. Separate statements cover geometric
-    lemmas and conditional slicing reductions. The ball and ellipsoid numerical
-    refinements are manuscript mathematics. The Challenge elaborates and the
-    proof library has unresolved Lean build errors.
+    lemmas and conditional slicing reductions. The John-axis lower bound takes
+    a maximal inscribed ellipsoid through JohnAxes. The ball and ellipsoid
+    numerical refinements appear in the manuscript supplement.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -88,16 +88,20 @@ fidelity:
     The quantitative lower-bound scripts use finite rectangular competitors
     and flat coarea, as in the manuscript's finite-face appendix. They use
     Tanaka's equilateral estimate where the manuscript uses Izumi's.
-    The cone uses the graph Lipschitz coefficient. The relative-order
+    The normalized planar argument selects contacts on a slope grid and
+    bounds the crossing mass on an angular window. The manuscript selects
+    contacts using boundary arc lengths and invokes the published facing-pair
+    estimate. The cone uses the graph Lipschitz coefficient. The relative-order
     interpretation and the disk-based refinements are stated in prose.
 
 review:
   status: self-assessed
   reviewers: []
   notes: >-
-    Source-level comparison of the Challenge and Solution signatures and
-    build verification of the Challenge. The Solution awaits a complete
-    Lean build, axiom audit, and Comparator run.
+    The manuscript and statement correspondence have undergone source review.
+    The axiom audit covers the complete proof library and Solution. Comparator
+    matches the independent statements and replays the Solution with Lean and
+    NanoDa. The Palomar checker release of con-ron also accepts the Solution export.
 
 alignment:
   namespace: OpaqueSets.Palomar
@@ -105,82 +109,82 @@ alignment:
     - source: The planar estimate, affine line-space transport
       lean: OpaqueSets.Palomar.affine_incidence_excess
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Cones with prescribed axes, opacity of the roof
       lean: OpaqueSets.Palomar.lateral_surface_blocks
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Cones with prescribed axes, axial optimization
       lean: OpaqueSets.Palomar.optimal_axial_ellipsoid
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Section averaging, invariant frames and minor moment
       lean: OpaqueSets.Palomar.coordinate_minor_moment
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Finite rectangular barriers, compactness of the line cover
       lean: OpaqueSets.Palomar.finite_line_cover
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Section averaging, homothetic ellipsoid sections
       lean: OpaqueSets.Palomar.ellipsoid_section
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Introduction and section averaging, boundary rectifiability
       lean: OpaqueSets.Palomar.convex_boundary
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Section averaging, strict planar deficit and coarea
       lean: OpaqueSets.Palomar.conditional_fixed_body_gap
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Section averaging, quantitative implication from slice data
       lean: OpaqueSets.Palomar.conditional_sharp_lower
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Finite rectangular barriers, approximation within a cost ceiling
       lean: OpaqueSets.Palomar.finite_rectangular_approximation
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Finite rectangular barriers, infimum equality
       lean: OpaqueSets.Palomar.finite_rectangle_infimum
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Tanaka, unit equilateral lower bound in the Hausdorff barrier class
       lean: OpaqueSets.Palomar.unit_equilateral_bound
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Section averaging, lower bound from the planar width estimate
       lean: OpaqueSets.Palomar.sharp_lower_from_planar_width
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: The planar estimate, strict planar gap
       lean: OpaqueSets.Palomar.planar_gap
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Introduction, fixed-body consequence of the lower bound
       lean: OpaqueSets.Palomar.fixed_body_gap
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: An explicit normalized planar gap
       lean: OpaqueSets.Palomar.normalized_planar_gap
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: The planar estimate
       lean: OpaqueSets.Palomar.planar_width_bound
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Theorem 1, sharp-order lower bound
       lean: OpaqueSets.Palomar.sharp_jones_lower
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Theorem 1, sharp-order lower and upper bounds
       lean: OpaqueSets.Palomar.matching_jones_bounds
       module: Palomar.Challenge
-      status: unverified
+      status: proved
     - source: Theorem 1, prescribed-axis cone upper bound
       lean: OpaqueSets.Palomar.matching_cone
       module: Palomar.Challenge
-      status: unverified
+      status: proved
 
 acknowledgements: Lean 4, Mathlib, and Toru Tanaka's planar opaque-set formalization.

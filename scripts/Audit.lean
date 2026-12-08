@@ -21,6 +21,7 @@ import all OpaqueSets.ConeExcess
 import all OpaqueSets.ConeGraph
 import all OpaqueSets.ConeVolume
 import all OpaqueSets.ConvexSurface
+import all OpaqueSets.Defs
 import all OpaqueSets.DualDiskTransport
 import all OpaqueSets.EllipsoidSection
 import all OpaqueSets.EquilateralInfimum

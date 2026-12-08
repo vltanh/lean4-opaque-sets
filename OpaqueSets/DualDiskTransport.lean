@@ -12,7 +12,7 @@ namespace OpaqueSets
 open Set Metric MeasureTheory
 open scoped InnerProductSpace
 
-private abbrev disk := closedBall (0 : Space 2) 1
+private noncomputable abbrev disk := closedBall (0 : Space 2) 1
 
 private noncomputable def diskMoment (v : Space 2) : ℝ := ∫ u in disk, |⟪u,v⟫_ℝ|
 
@@ -41,7 +41,9 @@ private theorem diskMoment_eq (v : Space 2) : diskMoment v = ‖v‖ * diskMomen
   let R := (ℝ ∙ (lastUnit 1-w))ᗮ.reflection
   have hR : R (lastUnit 1)=w := Submodule.reflection_sub ((norm_lastUnit 1).trans hw.symm)
   have himage : R '' disk=disk := by
-    simpa only [map_zero] using R.toIsometryEquiv.image_closedBall 0 1
+    have himage := R.toIsometryEquiv.image_closedBall 0 1
+    change R '' disk = closedBall (R 0) 1 at himage
+    simpa only [map_zero] using himage
   have hi := R.measurePreserving.setIntegral_image_emb R.toHomeomorph.measurableEmbedding
     (fun x : Space 2 => |⟪x,w⟫_ℝ|) disk
   rw [himage] at hi
@@ -82,7 +84,8 @@ private theorem disk_change (T : Space 2 ≃ₗ[ℝ] Space 2) (f : Space 2 → �
   have h := integral_image_eq_integral_abs_det_fderiv_smul (f := T) (s := disk) volume
     isClosed_closedBall.measurableSet (fun x _ => L.hasFDerivAt.hasFDerivWithinAt)
     T.injective.injOn f
-  simpa only [smul_eq_mul,integral_const_mul] using h
+  have hL : L.det = T.toLinearMap.det := rfl
+  simpa only [hL, smul_eq_mul, integral_const_mul] using h
 
 private theorem disk_score_integral {ι : Type*} [Fintype ι] (a : ι → ℝ) (v : ι → Space 2) :
     (∫ x in disk, ∑ i, a i * |⟪x,v i⟫_ℝ|) = (∑ i,a i*‖v i‖) * diskMoment (lastUnit 1) := by
@@ -118,7 +121,8 @@ theorem dualDisk_signed_length_transport {ι : Type*} [Fintype ι] (c : ι → �
   have hle := setIntegral_mono_set (μ := volume)
     (hc.continuousOn.integrableOn_compact ((isCompact_closedBall _ _).image J.toLinearMap.continuous_of_finiteDimensional))
     (ae_of_all _ hproj) (Filter.Eventually.of_forall (fun x hx => hsub hx))
-  rw [disk_change,disk_change] at hle
+  change (∫ x in D '' disk, f x) ≤ ∫ x in J '' disk, f x at hle
+  rw [disk_change D f, disk_change J f] at hle
   have hd : D.toLinearMap.det=s^2 := by
     change (baseEquiv _ _).toLinearMap.det = _
     rw [det_baseEquiv]; simp
@@ -132,10 +136,13 @@ theorem dualDisk_signed_length_transport {ι : Type*} [Fintype ι] (c : ι → �
     intro i _
     change c i*|⟪A.toLinearMap.adjoint x,v i⟫_ℝ|=_
     rw [LinearMap.adjoint_inner_left]
+    rfl
   simp_rw [hfd,hfj] at hle
   rw [integral_const_mul,hd,abs_of_nonneg (sq_nonneg _),disk_score_integral c (fun i => A (v i))] at hle
   change _ * (_ * (∫ u in disk, ∑ i,c i*|⟪u,v i⟫_ℝ|)) ≤ _ at hle
-  rw [disk_score_integral,J,planarAdjoint_det] at hle
+  rw [disk_score_integral] at hle
+  have hJ : J.toLinearMap.det = A.toLinearMap.det := planarAdjoint_det A
+  rw [hJ] at hle
   have hdet := abs_pos.mpr A.isUnit_det'.ne_zero
   rw [div_mul_eq_mul_div,div_le_iff₀ hdet]
   apply le_of_mul_le_mul_right (a := diskMoment (lastUnit 1)) _ diskMoment_pos

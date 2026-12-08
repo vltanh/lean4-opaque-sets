@@ -32,8 +32,9 @@ theorem common_disk_refinement (F : List Seg) (C : List (Space 2)) {r : ℝ} (hr
     refine ⟨A++B,(totalLen_append ..).trans (ht.trans hl),
       fun θ => (unionProj_append ..).trans ((h.2.1 θ).trans (hp θ)),?_⟩
     intro d hd s hs
-    rcases List.mem_cons.mp hd with rfl | hd
-    · rcases List.mem_append.mp hs with hs|hs
+    rcases List.mem_cons.mp hd with heq | hd
+    · subst d
+      rcases List.mem_append.mp hs with hs|hs
       · exact Or.inl (fun q hq => Metric.mem_closedBall.mpr ((h.2.2.1 s hs).2 q hq))
       · exact Or.inr (closed_outside_segment s c r (h.2.2.2 s hs).2)
     · obtain ⟨p,hp',hsub⟩ : ∃ p ∈ G, s.toSet ⊆ p.toSet := by

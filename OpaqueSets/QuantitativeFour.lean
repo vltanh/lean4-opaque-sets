@@ -92,7 +92,7 @@ private theorem barycentric_far {a b c z : Space 2} {A B C t : ℝ} {T : Set (Sp
     (hac : dist a c ≤ 4) (hbc : dist b c ≤ 4)
     (hA : A ≤ 1) (hB : B ≤ 1) (hC : C ≤ 1) (hs : A+B+C=1)
     (hz : z = A • a+B • b+C • c) (hfar : ∀ y ∈ T, t < dist z y) : t/4 < |A| := by
-  have hnorm (l : ℝ) (u v : Space 2) : ‖l • (u-v)‖ = |l|*dist u v := by
+  have hnorm (l : ℝ) (u v : Space 2) : ‖l • (u-v)‖ = |l| * dist u v := by
     rw [norm_smul,Real.norm_eq_abs,dist_eq_norm]
   have hcoef : C = 1-A-B := by linarith
   by_cases hB0 : 0 ≤ B
@@ -144,29 +144,46 @@ theorem quantitative_contact_dichotomy {K : Set (Space 2)} (hK : IsCompact K)
     obtain ⟨y,hy,e,he,hye⟩ := convexHull_min hsub (hT.add (convex_closedBall _ _)) hz
     have he' : ‖e‖ ≤ contactScale := by
       simpa only [Metric.mem_closedBall,dist_zero_right] using he
-    have hzy : dist z y = ‖e‖ := by rw [← hye,dist_eq_norm]; congr 1; abel
+    have hzy : dist z y = ‖e‖ := by
+      change y + e = z at hye
+      rw [dist_eq_norm, ← hye, add_sub_cancel_left]
     exact ⟨y,hy,by linarith [dist_triangle x z y]⟩
   right
   obtain ⟨z,hz,hzu⟩ := Set.not_subset.mp hsub
   have hfar (y) (hy : y ∈ T) : contactScale < dist z y := by
     by_contra! hh
     apply hzu
-    refine ⟨y,hy,z-y,?_,by abel⟩
-    simpa only [Metric.mem_closedBall,dist_zero_right,← dist_eq_norm] using hh
+    refine ⟨y, hy, z-y, ?_, ?_⟩
+    · simpa only [Metric.mem_closedBall, dist_zero_right, ← dist_eq_norm] using hh
+    · change y + (z-y) = z
+      rw [add_comm, sub_add_cancel]
   have hdiam {x y : Space 2} (hx : x ∈ K) (hy : y ∈ K) : dist x y ≤ 4 := by
     have hx' := Metric.mem_closedBall.mp (hout hx)
     have hy' := Metric.mem_closedBall.mp (hout hy)
     linarith [dist_triangle x 0 y,dist_comm 0 y]
   let d := signedTriangle a b c
-  have hd : d ≠ 0 := by intro h; change 2 < |d| at hD; simp [h] at hD
+  have hd : d ≠ 0 := by
+    intro h
+    change 2 < |d| at hD
+    norm_num [h] at hD
   let A := signedTriangle z b c / d
   let B := signedTriangle a z c / d
   let C := signedTriangle a b z / d
   have hs : A+B+C=1 := by
     dsimp only [A,B,C]; field_simp [hd]; unfold d signedTriangle; ring
   have he : z = A • a+B • b+C • c := by
-    ext i; fin_cases i <;> simp only [PiLp.smul_apply,PiLp.add_apply,smul_eq_mul,A,B,C] <;>
-      field_simp [hd] <;> unfold d signedTriangle <;> ring
+    ext i
+    fin_cases i <;> simp only [PiLp.smul_apply, PiLp.add_apply, smul_eq_mul]
+    · change z 0 = A * a 0 + B * b 0 + C * c 0
+      dsimp only [A, B, C]
+      field_simp [hd]
+      unfold d signedTriangle
+      ring
+    · change z 1 = A * a 1 + B * b 1 + C * c 1
+      dsimp only [A, B, C]
+      field_simp [hd]
+      unfold d signedTriangle
+      ring
   have hbound {s : ℝ} (h : |s| ≤ |d|) : s/d ≤ 1 :=
     (le_abs_self _).trans (by rw [abs_div]; exact (div_le_one (abs_pos.mpr hd)).mpr h)
   have hA : A ≤ 1 := hbound (hm z hz b hb c hc')

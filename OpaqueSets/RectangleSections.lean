@@ -44,16 +44,15 @@ theorem Rectifiable.iUnion {k d : ℕ} {ι : Type*} [Countable ι]
 /-- A planar set of finite normalized 1-dimensional measure has empty interior. -/
 theorem interior_empty_of_finite_length {S : Set (Space 2)} (hfin : hmeasure 1 S ≠ ∞) :
     interior S = ∅ := by
-  have h1 : Measure.hausdorffMeasure (1:ℝ) S ≠ ∞ := by
-    simpa [hmeasure,Measure.euclideanHausdorffMeasure_def,Measure.smul_apply,
-      ENNReal.smul_def,smul_eq_mul,ENNReal.mul_eq_top,
-      Measure.addHaarScalarFactor_volume_hausdorffMeasure_ne_zero] using hfin
-  have h2 := (Measure.hausdorffMeasure_zero_or_top (show (1:ℝ)<2 by norm_num) S).resolve_right h1
-  apply interior_eq_empty_of_null (μ := (volume : Measure (Space 2)))
-  rw [← EuclideanSpace.euclideanHausdorffMeasure_eq_volume 2,Measure.euclideanHausdorffMeasure_def,
-    Measure.smul_apply]
-  have hzero : Measure.hausdorffMeasure ((2:ℕ):ℝ) S = 0 := by simpa using h2
-  rw [hzero,smul_zero]
+  have hzero := (Measure.euclideanHausdorffMeasure_zero_or_top
+    (show (1 : ℕ) < 2 by decide) S).resolve_right hfin
+  have hvol : volume S = 0 := by
+    rw [← EuclideanSpace.euclideanHausdorffMeasure_eq_volume 2]
+    exact hzero
+  by_contra h
+  have hpos := isOpen_interior.measure_pos (volume : Measure (Space 2))
+    (nonempty_iff_ne_empty.mpr h)
+  exact (hpos.trans_le (measure_mono interior_subset)).ne' hvol
 
 theorem coordinateRectangle_convex {k : ℕ} (w : Fin k → ℝ) : Convex ℝ (coordinateRectangle w) := by
   intro x hx y hy a b ha hb hab i

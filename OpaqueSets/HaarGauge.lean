@@ -50,6 +50,7 @@ noncomputable def euclideanOffsetGauge {d m : ℕ} (L : Space d →ₗ[ℝ] Spac
            pythagoras := ?_ }
   intro y v hv
   have horth := Submodule.inner_left_of_mem_orthogonal (show v ∈ K from hv) (T.symm y).property
+  change ‖(↑(T.symm y) : Space d) + v‖^2 = ‖(↑(T.symm y) : Space d)‖^2 + ‖v‖^2
   simpa only [pow_two] using norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ horth
 
 theorem EuclideanOffsetGauge.image_closedBall {d m : ℕ} {L : Space d →ₗ[ℝ] Space m}
@@ -62,41 +63,57 @@ theorem EuclideanOffsetGauge.image_closedBall {d m : ℕ} {L : Space d →ₗ[�
     have hz : L v = 0 := by simp [v,G.right_inv]
     have hp := G.pythagoras (L x) v hz
     rw [show G.lift (L x)+v=x by dsimp [v]; abel,G.norm_lift] at hp
-    have hn : ‖x‖ ≤ 1 := by simpa using hx
-    change G.gauge (L x) ∈ closedBall 0 1
-    rw [mem_closedBall,dist_zero_right]
-    nlinarith [sq_nonneg ‖v‖,norm_nonneg x,norm_nonneg (G.gauge (L x))]
+    have hn : ‖x‖ ≤ 1 := by simpa only [mem_closedBall, dist_zero_right] using hx
+    rw [Set.mem_preimage, mem_closedBall, dist_zero_right]
+    apply (sq_le_sq₀ (norm_nonneg _) (zero_le_one : (0 : ℝ) ≤ 1)).mp
+    rw [one_pow]
+    exact (le_add_of_nonneg_right (sq_nonneg ‖v‖)).trans
+      (hp.symm.le.trans (by simpa using pow_le_pow_left₀ (norm_nonneg x) hn 2))
   · intro hy
     refine ⟨G.lift y,?_,G.right_inv y⟩
-    have hy' : G.gauge y ∈ closedBall (0 : Space m) 1 := hy
-    simpa only [mem_closedBall,dist_zero_right,G.norm_lift] using hy'
+    rw [Set.mem_preimage, mem_closedBall, dist_zero_right] at hy
+    rw [mem_closedBall, dist_zero_right, G.norm_lift]
+    exact hy
 
 /-- Orthogonal frame coordinates. Its rows are the transposes of the sampled columns. -/
 noncomputable def haarFrameCoordinates {d : ℕ} (Q : FrameOrthogonal d) :
     Space d ≃ₗᵢ[ℝ] Space d :=
   Unitary.linearIsometryEquiv
-    ⟨Matrix.toEuclideanCLM (Q⁻¹).val, by
+    ⟨Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ) (Q⁻¹).val, by
       constructor
       · rw [← map_star, ← map_mul, (Q⁻¹).property.1, map_one]
       · rw [← map_star, ← map_mul, (Q⁻¹).property.2, map_one]⟩
 
 theorem haarFrameCoordinates_apply {d : ℕ} (Q : FrameOrthogonal d) (x : Space d) (i : Fin d) :
-    haarFrameCoordinates Q x i = ∑ j, Q.val j i * x j := rfl
+    haarFrameCoordinates Q x i = ∑ j, Q.val j i * x j := by
+  change (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ) (Q⁻¹).val x).ofLp i = _
+  rw [Matrix.ofLp_toEuclideanCLM]
+  have h : (Q⁻¹).val = Q.val.transpose := by
+    change star Q.val = _
+    rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
+  rw [h]
+  rfl
+
+private theorem haarFrameCoordinates_ofLp {d : ℕ} (Q : FrameOrthogonal d) (x : Space d) :
+    (haarFrameCoordinates Q x).ofLp = Q.val.transpose.mulVec x.ofLp :=
+  funext (haarFrameCoordinates_apply Q x)
 
 theorem haarFrameCoordinates_mul {d : ℕ} (R Q : FrameOrthogonal d) (x : Space d) :
     haarFrameCoordinates (R*Q) x = haarFrameCoordinates Q (haarFrameCoordinates R x) := by
-  ext i
-  change ((R.val*Q.val).transpose.mulVec (fun j => x j)) i =
-    (Q.val.transpose.mulVec (R.val.transpose.mulVec (fun j => x j))) i
-  rw [Matrix.mulVec_mulVec,Matrix.transpose_mul]
+  apply WithLp.ofLp_injective 2
+  rw [haarFrameCoordinates_ofLp, haarFrameCoordinates_ofLp Q, haarFrameCoordinates_ofLp R]
+  change (R.val * Q.val).transpose.mulVec x.ofLp =
+    Q.val.transpose.mulVec (R.val.transpose.mulVec x.ofLp)
+  rw [Matrix.transpose_mul, Matrix.mulVec_mulVec]
 
 theorem haarFrameCoordinates_symm_apply {d : ℕ} (Q : FrameOrthogonal d) (x : Space d) (i : Fin d) :
     (haarFrameCoordinates Q).symm x i = ∑ j, Q.val i j * x j := by
-  let y : Space d := WithLp.toLp 2 (Q.val.mulVec (fun j => x j))
+  let y : Space d := WithLp.toLp 2 (Q.val.mulVec x.ofLp)
   have h : haarFrameCoordinates Q y = x := by
-    ext j
-    change (Q.val.transpose.mulVec (Q.val.mulVec (fun k => x k))) j = x j
-    rw [Matrix.mulVec_mulVec,show Q.val.transpose * Q.val = 1 from Q.property.1,
+    apply WithLp.ofLp_injective 2
+    rw [haarFrameCoordinates_ofLp]
+    change Q.val.transpose.mulVec (Q.val.mulVec x.ofLp) = x.ofLp
+    rw [Matrix.mulVec_mulVec, show Q.val.transpose * Q.val = 1 from Q.property.1,
       Matrix.one_mulVec]
   exact congrArg (fun z : Space d => z i) ((haarFrameCoordinates Q).symm_apply_eq.mpr h.symm)
 
@@ -130,6 +147,9 @@ theorem haarOffsetMap_eq {m : ℕ} (Q : FrameOrthogonal (m+2)) (a : Fin (m+2) �
     (ha : ∀ i, 0 < a i) (x : Space (m+2)) :
     haarOffsetMap Q a x = offsetBlock (haarFrameCoordinates Q (baseEquiv a ha x)) := by
   ext i
+  change (haarOffsetMap Q a x).ofLp i =
+    (haarFrameCoordinates Q (baseEquiv a ha x)).ofLp (Fin.castAdd 2 i)
+  rw [haarFrameCoordinates_apply]
   change (∑ j, (Q.val j (Fin.castAdd 2 i)*a j)*x j) =
     ∑ j, Q.val j (Fin.castAdd 2 i)*(a j*x j)
   simp only [mul_assoc]

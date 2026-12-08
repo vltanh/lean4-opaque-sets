@@ -26,7 +26,8 @@ theorem continuous_sampled_normal {m : ℕ} (ν : Space (m+2)) :
     Continuous (fun Q : FrameOrthogonal (m+2) => planeNormalLength (haarFrameCoordinates Q ν)) := by
   have hc (i : Fin (m+2)) : Continuous (fun Q : FrameOrthogonal (m+2) => haarFrameCoordinates Q ν i) := by
     simp only [haarFrameCoordinates_apply]
-    fun_prop
+    exact continuous_finsetSum _ fun j _ =>
+      (continuous_subtype_val.matrix_elem j i).mul continuous_const
   exact Real.continuous_sqrt.comp (((hc (Fin.last m).castSucc).pow 2).add
     ((hc (Fin.last (m+1))).pow 2))
 
@@ -45,9 +46,10 @@ private theorem exists_frame_normal {d : ℕ} (v w : Space d) (he : ‖v‖=‖w
     _ = ⟪S (b i),v⟫_ℝ := by
       simp only [haarFrameCoordinates_apply,ent,PiLp.inner_apply,Real.inner_apply,mul_comm]
     _ = ⟪b i,w⟫_ℝ := by rw [← hS,S.inner_map_map]
-    _ = w i := EuclideanSpace.basisFun_inner _ _
+    _ = w i := EuclideanSpace.basisFun_inner (Fin d) ℝ w i
 
-private noncomputable def lastNormal (m : ℕ) : Space (m+2) :=
+/-- The standard basis vector along the last coordinate. -/
+noncomputable def lastNormal (m : ℕ) : Space (m+2) :=
   EuclideanSpace.basisFun (Fin (m+2)) ℝ (Fin.last (m+1))
 
 /-- The common mean projected length of a unit normal. -/
@@ -70,8 +72,12 @@ theorem meanNormalLength_bounds (m : ℕ) : 0 < meanNormalLength m ∧ meanNorma
     ext i
     simp [haarFrameCoordinates_apply,Matrix.one_apply]
   have h1 : f 1 ≠ 0 := by
-    simp [f,hone,planeNormalLength,lastNormal,EuclideanSpace.basisFun_apply,EuclideanSpace.single,
-      PiLp.single_apply,Fin.castSucc_ne_last]
+    change planeNormalLength (haarFrameCoordinates (1 : FrameOrthogonal (m+2)) (lastNormal m)) ≠ 0
+    rw [hone, planeNormalLength]
+    have hl : lastNormal m (Fin.last (m+1)) = 1 := by
+      simp [lastNormal, EuclideanSpace.basisFun_apply]
+    rw [hl]
+    exact (Real.sqrt_pos.2 (by positivity)).ne'
   exact ⟨integral_pos_of_integrable_nonneg_ne_zero hc hi (fun Q => Real.sqrt_nonneg _) h1, by
     calc
       meanNormalLength m = ∫ Q, f Q ∂orthogonalHaar (m+2) := rfl
@@ -121,7 +127,10 @@ theorem averaged_flat_face_coarea {m : ℕ} (ν : Space (m+2)) (hν : ‖ν‖=1
   simp only [rotated_face_section_integral ν hν d F hm hF]
   have hc := continuous_sampled_normal ν
   have hi := hc.integrable_of_hasCompactSupport (μ:=orthogonalHaar (m+2)) (HasCompactSupport.of_compactSpace _)
-  rw [lintegral_mul_const _ (ENNReal.continuous_ofReal.comp hc).measurable,
+  have hmeas : Measurable (fun Q : FrameOrthogonal (m+2) =>
+      ENNReal.ofReal (planeNormalLength (haarFrameCoordinates Q ν))) :=
+    (ENNReal.continuous_ofReal.comp hc).measurable
+  rw [lintegral_mul_const _ hmeas,
     ← ofReal_integral_eq_lintegral_ofReal hi (ae_of_all _ fun _ => Real.sqrt_nonneg _),
     meanNormalLength_eq ν hν]
 

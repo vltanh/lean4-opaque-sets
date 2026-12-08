@@ -47,11 +47,15 @@ theorem triangle_frontier_cost (e : Space 2 ≃ᵃ[ℝ] Space 2)
   have hh := image_mono (f := e) h
   rw [hfr,image_union,image_union,he,he,he] at hh
   have hm := (measure_mono (μ := hmeasure 1) hh).trans ((measure_union_le _ _).trans
-    (add_le_add_right (measure_union_le _ _) _))
+    (add_le_add_left (measure_union_le _ _) _))
   simp only [hmeasure_segment] at hm
-  have hv := ENNReal.toReal_mono (by finiteness) hm
-  simpa only [Measure.real,ENNReal.toReal_add (by finiteness) (by finiteness),
-    edist_dist,ENNReal.toReal_ofReal dist_nonneg,dist_comm (e p) (e r)] using hv
+  have hfin : edist (e p) (e q) + edist (e q) (e r) ≠ ∞ :=
+    ENNReal.add_ne_top.mpr ⟨edist_ne_top _ _, edist_ne_top _ _⟩
+  have hv := ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨hfin, edist_ne_top _ _⟩) hm
+  rw [ENNReal.toReal_add hfin (edist_ne_top _ _),
+    ENNReal.toReal_add (edist_ne_top _ _) (edist_ne_top _ _)] at hv
+  simpa only [Measure.real, edist_dist, ENNReal.toReal_ofReal dist_nonneg,
+    dist_comm (e p) (e r)] using hv
 
 /-- The edge-sum bound on an arbitrary finite segment barrier, with its actual
 three-sided target. The factor holds for every lower bound on the least
@@ -79,11 +83,11 @@ theorem affine_equilateral_segment_sum_lower {ι : Type*} [Fintype ι]
   simp only [Finset.mem_univ,iUnion_true] at hseed
   have hc := hseed.trans (measure_iUnion_fintype_le (hmeasure 1) (fun i => segment ℝ (a' i) (b' i)))
   simp only [hmeasure_segment] at hc
-  have hlen := ENNReal.toReal_mono (by finiteness) hc
-  have hseed' : 3/2+166/10^6 ≤ ∑ i,dist (a' i) (b' i) := by
-    simpa only [ENNReal.toReal_ofReal (by norm_num : (0:ℝ)≤3/2+166/10^6),
-      ENNReal.toReal_sum (fun _ _ => edist_ne_top _ _),edist_dist,
-      ENNReal.toReal_ofReal dist_nonneg] using hlen
+  have hlen := ENNReal.toReal_mono (ENNReal.sum_ne_top.mpr fun _ _ => edist_ne_top _ _) hc
+  rw [ENNReal.toReal_sum (fun i _ => edist_ne_top (a' i) (b' i))] at hlen
+  have hseed' : 3 / 2 + 166 / 10^6 ≤ ∑ i, dist (a' i) (b' i) := by
+    simpa only [ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 3 / 2 + 166 / 10^6),
+      edist_dist, ENNReal.toReal_ofReal dist_nonneg] using hlen
   have h := triangle_segment_excess_transport hK a' b' hpop p q r hp hq hr e.linear hs hmin
   have he (x y : Space 2) : e.linear (x-y)=e x-e y := e.toAffineMap.linear_apply_vsub x y
   simp only [he,← dist_eq_norm] at h
@@ -92,7 +96,7 @@ theorem affine_equilateral_segment_sum_lower {ι : Type*} [Fintype ι]
   change dist q r = 1 at hqr
   change dist p r = 1 at hpr
   rw [hpq,hqr,dist_comm r p,hpr] at h
-  have hfactor : 0≤s^3/|e.linear.toLinearMap.det| := by positivity
+  have hfactor : 0 ≤ s^3 / |e.linear.toLinearMap.det| := by positivity
   have hscaled := mul_le_mul_of_nonneg_left hseed' hfactor
   dsimp only [a',b'] at hscaled
   nlinarith only [hscaled,hfr,h]
@@ -130,8 +134,9 @@ theorem affine_equilateral_positive_excess (e : Space 2 ≃ᵃ[ℝ] Space 2) :
   have hm (x : Space 2) : ‖(planarAdjoint e.linear).symm x‖ ≤ s⁻¹*‖x‖ := by
     have h := L.le_opNorm x
     have hb : ‖L‖≤1+‖L‖ := by linarith
+    change ‖L x‖ ≤ s⁻¹ * ‖x‖
     simpa [s] using h.trans (mul_le_mul_of_nonneg_right hb (norm_nonneg x))
-  refine ⟨s^3/|e.linear.toLinearMap.det|*(166/10^6),?_,affine_equilateral_jones_lower e hs hm⟩
+  refine ⟨s^3/|e.linear.toLinearMap.det| * (166/10^6),?_,affine_equilateral_jones_lower e hs hm⟩
   have hh := abs_pos.mpr e.linear.isUnit_det'.ne_zero
   positivity
 

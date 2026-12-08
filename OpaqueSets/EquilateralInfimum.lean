@@ -31,7 +31,8 @@ theorem planar_rectangle_segment (f : Space 1 → Space 2) (hf : Isometry f)
           calc
             _ = (e (e.symm x)) 0 := (OrthonormalBasis.singleton_repr _ _).symm
             _ = _ := by rw [e.apply_symm_apply]
-        simpa only [hx0] using ht
+        rw [hx0]
+        exact ⟨ht.1, ht.2⟩
     let g := hf.affineIsometryOfStrictConvexSpace.toAffineMap.comp e.toLinearEquiv.toAffineEquiv.toAffineMap
     have hg : f '' coordinateRectangle w = segment ℝ (g (-w 0)) (g (w 0)) := by
       rw [← heq,Set.image_image,← segment_eq_Icc (show -w 0 ≤ w 0 by linarith)]
@@ -41,7 +42,8 @@ theorem planar_rectangle_segment (f : Space 1 → Space 2) (hf : Isometry f)
       apply Set.eq_empty_iff_forall_notMem.mpr
       exact fun x hx => hw ((abs_nonneg _).trans (hx 0))
     refine ⟨0,0,by simp [he],?_⟩
-    simp [he,hmeasure_segment]
+    rw [hmeasure_segment]
+    simp [he]
 
 /-- Tanaka's numerical lower bound applies to all rectifiable barriers defined
 using normalized Hausdorff measure, including barriers with a null remainder. -/

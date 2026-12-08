@@ -128,7 +128,9 @@ theorem cone_ellipsoid_slice_envelope {E F : Type*} [NormedAddCommGroup E]
   have hx : p.1 + A y = x := congrArg Prod.fst heq
   have hty : t = ⟪w,y⟫_ℝ := (div_eq_iff hh.ne').2 (by linarith [hproj y, hz, mul_comm h ⟪w,y⟫_ℝ])
   let u := y-t • w
-  have hu : ⟪w,u⟫_ℝ = 0 := by simp [u, inner_sub_right, real_inner_smul_right, hww, hty]
+  have hu : ⟪w,u⟫_ℝ = 0 := by
+    dsimp only [u]
+    rw [inner_sub_right, real_inner_smul_right, hww, mul_one, hty, sub_self]
   have hdec : t • w + u = y := by dsimp only [u]; abel
   have hlen : ‖u‖^2 + t^2 ≤ 1 := by
     have hsq := norm_add_sq_real (t • w) u
@@ -137,24 +139,29 @@ theorem cone_ellipsoid_slice_envelope {E F : Type*} [NormedAddCommGroup E]
     nlinarith [pow_le_pow_left₀ (norm_nonneg _) hy1 2]
   have hab := hbound u hu
   have har : p.1+t • A w + A u = x := by
-    rw [← hx, ← hdec, map_add, map_smul, add_assoc]
+    calc
+      p.1 + t • A w + A u = p.1 + A (t • w + u) := by
+        rw [A.map_add (t • w) u, A.map_smul t w, add_assoc]
+      _ = x := by rw [hdec, hx]
   refine ⟨A u, ?_, har⟩
   by_cases hzero : r = 0
   · have hAu : A u = 0 := norm_eq_zero.mp (le_antisymm (by simpa [hzero] using hab) (norm_nonneg _))
     refine ⟨(0,t), by change ‖(0:F)‖^2+t^2 ≤ 1; simpa using (show t^2 ≤ 1 by nlinarith [sq_nonneg ‖u‖]), ?_⟩
     apply Prod.ext
-    · simp [hAu]
+    · change r • (0 : F) = A u
+      rw [smul_zero, hAu]
     · change p.2+h*t=z
       rw [hty, hproj, hz]
   · have hpos := lt_of_le_of_ne hr (Ne.symm hzero)
     have hf : ‖r⁻¹ • A u‖ ≤ ‖u‖ := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hpos), ← div_eq_inv_mul]
-      exact (div_le_iff₀ hpos).2 (by simpa [mul_comm] using hab)
+      exact (div_le_iff₀ hpos).2 (by rwa [mul_comm ‖u‖ r])
     refine ⟨(r⁻¹ • A u,t), ?_, ?_⟩
     · change ‖r⁻¹ • A u‖^2+t^2 ≤ 1
       linarith [pow_le_pow_left₀ (norm_nonneg _) hf 2]
     · apply Prod.ext
-      · simp [smul_smul, hzero]
+      · change r • (r⁻¹ • A u) = A u
+        rw [smul_smul, mul_inv_cancel₀ hzero, one_smul]
       · change p.2+h*t=z
         rw [hty, hproj, hz]
 
@@ -192,7 +199,10 @@ private theorem axial_volume (k : ℕ) {r h : ℝ} (hr : 0 ≤ r) (hh : 0 ≤ h)
     · change r • x.1 = 0 + r • x.1
       simp
     · rfl
-  rw [he, image_add_left, measure_preimage_add, Measure.addHaar_image_linearMap,
+  let μ := (volume : Measure (Space k)).prod (volume : Measure ℝ)
+  letI : μ.IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  change μ (coneAxialEllipsoid (Space k) r h d) = ENNReal.ofReal (h * r ^ k) * μ _
+  rw [he, image_add_left, measure_preimage_add μ, Measure.addHaar_image_linearMap μ,
     hdet, abs_of_nonneg (mul_nonneg hh (pow_nonneg hr k))]
 
 /-- The model cone's displayed axial ellipsoid dominates the ambient volume
@@ -222,7 +232,7 @@ theorem greatest_inscribed_cone_volume {E : Type*} [NormedAddCommGroup E]
   apply hvol.trans
   rw [axial_volume _ hr hh.le, axial_volume _ (Real.sqrt_nonneg _) (by positivity)]
   exact mul_le_mul_of_nonneg_right
-    (ENNReal.ofReal_le_ofReal (coneAxis_volume_bound m hr hh.le hb hs)) (zero_le _)
+    (ENNReal.ofReal_le_ofReal (coneAxis_volume_bound m hr hh.le hb hs)) bot_le
 
 private theorem stretch_axial_description {k : ℕ} (w : Fin k → ℝ) (hw : ∀ i, 0 < w i)
     (H : ℝ) (hH : 0 < H) (a : Fin (k+1) → ℝ) (ha : ∀ i, 0 < a i)
@@ -277,19 +287,21 @@ private theorem stretch_axial_description {k : ℕ} (w : Fin k → ℝ) (hw : �
 
 /-- A fixed linear change of ambient coordinates preserves comparisons of
 volume, including between the product model and Euclidean coordinate space. -/
-private theorem transfer_volume_le {k : ℕ} (T : Space k × ℝ ≃ₗ[ℝ] Space (k+1))
+private theorem transfer_volume_le {k : ℕ} (T : (Space k × ℝ) ≃ₗ[ℝ] Space (k+1))
     {s t : Set (Space k × ℝ)} (h : volume s ≤ volume t) :
-    volume (T '' s) ≤ volume (T '' t) := by
-  let ν : Measure (Space k × ℝ) := Measure.map T.symm volume
+    volume ((T : Space k × ℝ → Space (k+1)) '' s) ≤ volume ((T : Space k × ℝ → Space (k+1)) '' t) := by
+  let ν : Measure (Space k × ℝ) := Measure.map (T.symm : Space (k+1) → Space k × ℝ) volume
   letI : Measure.IsAddHaarMeasure ν := Measure.MapLinearEquiv.isAddHaarMeasure volume T.symm
-  have hin (U : Set (Space k × ℝ)) : ν U = volume (T '' U) := by
+  have hin (U : Set (Space k × ℝ)) : ν U = volume ((T : Space k × ℝ → Space (k+1)) '' U) := by
     rw [T.image_eq_preimage_symm]
     exact T.symm.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv.map_apply U
   rw [← hin s, ← hin t]
+  letI : (volume : Measure (Space k × ℝ)).IsAddHaarMeasure :=
+    Measure.prod.instIsAddHaarMeasure (volume : Measure (Space k)) (volume : Measure ℝ)
   have hc := Measure.isAddLeftInvariant_eq_smul ν volume
   rw [hc]
   simp only [Measure.smul_apply, ENNReal.smul_def, smul_eq_mul]
-  exact mul_le_mul_of_nonneg_left h (zero_le _)
+  exact mul_le_mul_of_nonneg_left h bot_le
 
 /-- Every prescribed ordered tuple of positive semiaxes is realized as the
 actual John axes of the corresponding stretched cone. All affine ellipsoids,
