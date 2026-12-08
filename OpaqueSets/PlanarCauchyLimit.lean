@@ -51,9 +51,9 @@ theorem planar_cauchy_of_polytopes
       (show (∫⁻ θ in Icc (0:ℝ) Real.pi, volume (proj θ '' convexHull ℝ (V : Set (Space 2)))) ≤ A from
         lintegral_mono fun θ => measure_mono (image_mono hbig))
     have hS := contracted_surface (m:=0) hK hP c ht hsmall
-    exact (by simpa only [Nat.zero_add,pow_one,L] using hS :
-      t*L ≤ (hmeasure 1).real (frontier (convexHull ℝ (V : Set (Space 2))))).trans
-      (ENNReal.toReal_mono hfin hle)
+    have hS' : t*L ≤ (hmeasure 1).real (frontier (convexHull ℝ (V : Set (Space 2)))) := by
+      simpa only [Nat.zero_add,pow_one,L] using hS
+    exact hS'.trans (ENNReal.toReal_mono hfin hle)
   have hlim : Tendsto (fun t : ℝ => t*L) (𝓝[<] 1) (𝓝 L) := by
     simpa only [one_mul] using ((continuous_id.mul continuous_const).continuousAt.continuousWithinAt :
       ContinuousWithinAt (fun t : ℝ => t*L) (Iio 1) 1)

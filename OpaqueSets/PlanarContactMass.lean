@@ -88,7 +88,7 @@ theorem contact_partition_mass_or_gap {K : Set (Space 2)} (hK : IsCompact K) (hn
     rw [proj_sub,← dist_eq_norm] at hj
     have hclose := hcap q hq (by linarith)
     linarith [dist_triangle (s.pt u) q p]
-  have hpk := ENNReal.ofReal_toReal_le (∫⁻ θ in Icc (0:ℝ) Real.pi, volume (proj θ '' K))
+  have hpk := ENNReal.ofReal_toReal_le (a := ∫⁻ θ in Icc (0:ℝ) Real.pi, volume (proj θ '' K))
   have hw := crofton_disjoint_intervals_waste (F_in := D++L) (F_out := H) hop ha
     (Real.cos_nonneg_of_mem_Icc (x := ζ/2) ⟨by linarith [Real.pi_pos],by linarith [Real.pi_gt_three]⟩)
     (fun θ => by rw [hproj,unionProj_append,Set.union_assoc])

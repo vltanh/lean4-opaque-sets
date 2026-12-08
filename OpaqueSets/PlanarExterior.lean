@@ -93,10 +93,9 @@ theorem exterior_list_waste {K : Set (Space 2)} (hK : IsCompact K) (hn : K.Nonem
     (∫⁻ α in Icc (0:ℝ) Real.pi, volume (proj α '' K)).toReal/2 +
       (1-Real.cos (ζ/2))*totalLen O ≤ totalLen (I++O) := by
   have hop' := hop.listAlmostOpaque
-  have hpk := ENNReal.ofReal_toReal_le
-    (∫⁻ α in Icc (0:ℝ) Real.pi, volume (proj α '' K))
+  have hpk := ENNReal.ofReal_toReal_le (a := ∫⁻ α in Icc (0:ℝ) Real.pi, volume (proj α '' K))
   have h := crofton_disjoint_intervals_waste hop' (le_refl _)
-    (Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos],by linarith [Real.pi_gt_three]⟩)
+    (Real.cos_nonneg_of_mem_Icc (x := ζ/2) ⟨by linarith [Real.pi_pos],by linarith [Real.pi_gt_three]⟩)
     (fun α => (unionProj_append I O α).le) (totalLen_append I O).symm hpk
     (exterior_projection_loss hK hn hc hdiam hz hz1 O hfar) []
     (by simp) (by simp) (by simp) (by simp) (by simp)

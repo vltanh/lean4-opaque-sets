@@ -12,7 +12,7 @@ namespace OpaqueSets
 open Set MeasureTheory
 open scoped ENNReal BigOperators
 
-private theorem planar_rectangle_segment (f : Space 1 → Space 2) (hf : Isometry f)
+theorem planar_rectangle_segment (f : Space 1 → Space 2) (hf : Isometry f)
     (w : Fin 1 → ℝ) :
     ∃ a b : Space 2, f '' coordinateRectangle w ⊆ segment ℝ a b ∧
       hmeasure 1 (segment ℝ a b) = hmeasure 1 (f '' coordinateRectangle w) := by
@@ -23,13 +23,13 @@ private theorem planar_rectangle_segment (f : Space 1 → Space 2) (hf : Isometr
       constructor
       · rintro ⟨t,ht,rfl⟩ i
         have hi : i = 0 := Subsingleton.elim _ _
-        simpa only [hi,e,OrthonormalBasis.singleton_repr,abs_le] using ht
+        exact abs_le.mpr (by simpa only [hi,e,OrthonormalBasis.singleton_repr,Set.mem_Icc] using ht)
       · intro hx
         refine ⟨e.symm x,?_,e.apply_symm_apply _⟩
         have ht := abs_le.mp (hx 0)
         have hx0 : e.symm x = x 0 := by
           calc
-            _ = (e (e.symm x)) 0 := by simp [e]
+            _ = (e (e.symm x)) 0 := (OrthonormalBasis.singleton_repr _ _).symm
             _ = _ := by rw [e.apply_symm_apply]
         simpa only [hx0] using ht
     let g := hf.affineIsometryOfStrictConvexSpace.toAffineMap.comp e.toLinearEquiv.toAffineEquiv.toAffineMap
@@ -50,6 +50,7 @@ theorem unrestricted_equilateral_lower :
   rw [← rectangleInf_eq_barrierInf (m:=0) PlanarOpaqueSets.isCompact_unitEquilateralTriangle]
   apply le_sInf
   rintro z ⟨ι,I,F,hop,hf,rfl⟩
+  letI : Fintype ι := I
   choose f w hiso he using hf
   choose a b hsub hlen using fun i => planar_rectangle_segment (f i) (hiso i) (w i)
   have hblock : BlocksLines PlanarOpaqueSets.unitEquilateralTriangle

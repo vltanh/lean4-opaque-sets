@@ -147,7 +147,7 @@ theorem affine_graph_section_data {m : ℕ} (v : Space (m+1)) (d : ℝ)
       have hAz : A p = z := by
         change faceMap v d (WithLp.toLp 2 (_, _)) = z
         rw [faceMap_apply, reconstruct_height, ← hgraph z hz, reconstruct_height]
-      exact ⟨p, show A p ∈ F from hAz ▸ hz, hAz⟩
+      exact ⟨p, show A p ∈ F by rwa [hAz], hAz⟩
   constructor
   · simp only [← heq, sheetPatch_fiber_measure A (faceOffset m).toAffineMap hπ D]
     exact (measurable_const.mul (measurable_measure_prodMk_left (ν:=volume) hD)).aemeasurable

@@ -180,9 +180,35 @@ theorem extreme_disk_mass_or_gap {K : Set (Space 2)} (hK : IsCompact K) (hc : Co
   have he : 0 < 1-Real.cos (z/2) := lt_of_lt_of_le (by positivity) (one_sub_cos_half_lower hz.le hz1)
   refine ⟨(d/4)/2,(1-Real.cos (z/2))*((d/4)/2),by positivity,mul_pos he (by positivity),?_⟩
   intro F hop
-  apply contact_disk_mass_or_gap hK ⟨p,extremePoints_subset hp⟩ hc hdiam hz hz1 (by positivity) hr.le α p
+  apply contact_disk_mass_or_gap (β := d/4) hK ⟨p,extremePoints_subset hp⟩ hc hdiam hz hz1 (by positivity) hr.le α p
     (fun q hq => hstrip ⟨by linarith [hq.1],hq.2⟩) _ F hop
   intro q hq hdepth
   linarith [hcap q hq (by linarith)]
+
+/-- A small neighborhood of each fixed extreme point carries a uniformly
+positive amount of every finite opaque barrier unless the whole barrier
+already exceeds the angular lower bound by a positive body-dependent
+constant. -/
+theorem extreme_partition_mass_or_gap {K : Set (Space 2)} (hK : IsCompact K) (hc : Convex ℝ K)
+    (hdiam : ∀ x ∈ K, ∀ y ∈ K, dist x y ≤ 4) {p : Space 2} (hp : p ∈ K.extremePoints ℝ)
+    {r : ℝ} (hr : 0 < r) (hn : (K \ Metric.ball p (r/2)).Nonempty) :
+    ∃ b ε : ℝ, 0 < b ∧ 0 < ε ∧ ∀ F D E : List Seg, AlmostOpaque K F 0 →
+      totalLen D+totalLen E=totalLen F →
+      (∀ θ, unionProj D θ ∪ unionProj E θ = unionProj F θ) →
+      (∀ s ∈ E, ∀ q ∈ s.toSet, r ≤ dist q p) → b ≤ totalLen D ∨
+      (∫⁻ θ in Icc (0:ℝ) Real.pi, volume (proj θ '' K)).toReal/2+ε ≤ totalLen F := by
+  obtain ⟨α,d,hd,hstrip,hcap⟩ := extreme_test_strip hK hc hp hr hn
+  let z := min 1 (min (d/16) (r/16))
+  have hz : 0 < z := lt_min zero_lt_one (lt_min (by positivity) (by positivity))
+  have hz1 : z ≤ 1 := min_le_left _ _
+  have hzd : z ≤ d/16 := (min_le_right _ _).trans (min_le_left _ _)
+  have hzr : z ≤ r/16 := (min_le_right _ _).trans (min_le_right _ _)
+  have he : 0 < 1-Real.cos (z/2) := lt_of_lt_of_le (by positivity) (one_sub_cos_half_lower hz.le hz1)
+  refine ⟨(d/4)/2,(1-Real.cos (z/2))*((d/4)/2),by positivity,mul_pos he (by positivity),?_⟩
+  intro F D E hop hlen hproj hext
+  have h := contact_partition_mass_or_gap (β := d/4) hK ⟨p,extremePoints_subset hp⟩ hc hdiam hz hz1 (by positivity) hr.le α p
+    (fun q hq => hstrip ⟨by linarith [hq.1],hq.2⟩) (fun q hq hdepth => by
+      linarith [hcap q hq (by linarith)]) F D E le_rfl hop hlen hproj hext
+  simpa only [mul_zero,add_zero] using h
 
 end OpaqueSets

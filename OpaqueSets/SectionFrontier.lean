@@ -16,29 +16,34 @@ open scoped Topology
 /-- A plane that meets the ambient interior has exactly the expected interior
 and frontier. This remains true beside vertical facets and at nonsmooth
 boundary points. -/
-theorem frontier_plane_section_of_interior {m : ℕ} {K : Set (Space (m+2))}
-    (hK : FullBody K) (e : PlaneChart m) (hne : (e ⁻¹' interior K).Nonempty) :
+theorem frontier_affine_section_of_interior {d : ℕ} {K : Set (Space d)}
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (hK : FullBody K) (e : E →ᵃ[ℝ] Space d) (he : Continuous e) (hne : (e ⁻¹' interior K).Nonempty) :
     interior (e ⁻¹' K) = e ⁻¹' interior K ∧ frontier (e ⁻¹' K) = e ⁻¹' frontier K := by
   let W := e ⁻¹' interior K
-  have ho : IsOpen W := isOpen_interior.preimage e.continuous
-  have hc : Convex ℝ W := hK.2.1.interior.affine_preimage e.toAffineMap
+  have ho : IsOpen W := isOpen_interior.preimage he
+  have hc : Convex ℝ W := hK.2.1.interior.affine_preimage e
   obtain ⟨a,ha⟩ := hne
   have hsub : e ⁻¹' K ⊆ closure W := by
     intro x hx
     have hseg : openSegment ℝ a x ⊆ W := by
       intro z hz
       apply hK.2.1.openSegment_interior_self_subset_interior ha hx
-      rw [← image_openSegment e.toAffineMap]
+      rw [← image_openSegment ℝ e]
       exact ⟨z,hz,rfl⟩
     exact closure_mono hseg (segment_subset_closure_openSegment (right_mem_segment ..))
+  have hni : (interior W).Nonempty := by rw [ho.interior_eq]; exact ⟨a,ha⟩
   have hcl : interior (closure W) = W :=
-    (hc.interior_closure_eq_interior_of_nonempty_interior (ho.interior_eq.symm ▸ ⟨a,ha⟩)).trans
-      ho.interior_eq
+    (hc.interior_closure_eq_interior_of_nonempty_interior hni).trans ho.interior_eq
   have heq : interior (e ⁻¹' K) = W := subset_antisymm
-    ((interior_mono hsub).trans hcl.subset) (preimage_interior_subset_interior_preimage e.continuous)
+    ((interior_mono hsub).trans hcl.subset) (preimage_interior_subset_interior_preimage he)
   refine ⟨heq,?_⟩
-  rw [frontier,frontier,(hK.1.isClosed.preimage e.continuous).closure_eq,hK.1.isClosed.closure_eq,heq]
-  rfl
+  rw [frontier,frontier,(hK.1.isClosed.preimage he).closure_eq,hK.1.isClosed.closure_eq,heq] <;> rfl
+
+theorem frontier_plane_section_of_interior {m : ℕ} {K : Set (Space (m+2))}
+    (hK : FullBody K) (e : PlaneChart m) (hne : (e ⁻¹' interior K).Nonempty) :
+    interior (e ⁻¹' K) = e ⁻¹' interior K ∧ frontier (e ⁻¹' K) = e ⁻¹' frontier K :=
+  frontier_affine_section_of_interior hK e.toAffineMap e.continuous hne
 
 theorem planar_fullBody_diam_pos {L : Set (Space 2)} (hL : FullBody L) : 0 < diam L := by
   obtain ⟨x,hx⟩ := hL.2.2

@@ -54,7 +54,7 @@ private theorem segment_compact {d : ℕ} (a b : Space d) : IsCompact (segment �
 theorem lineOffset_segment (θ : ℝ) (a b : Space 2) :
     lineOffset θ '' segment ℝ a b = uIcc (lineOffset θ a) (lineOffset θ b) := by
   rw [← segment_eq_uIcc]
-  exact (lineOffset θ).toAffineMap.image_segment _ _
+  exact image_segment ℝ (lineOffset θ).toAffineMap _ _
 
 private theorem shadow_volume (x y : ℝ) :
     volume.real (uIcc x y) = |x-y| := by
@@ -424,7 +424,7 @@ private theorem clip_piece (A B : SegmentPair) :
   let R : SegmentPair := (f v,f 1)
   have himg (j k : ℝ) (hjk : j ≤ k) : piece (f j,f k) = f '' Icc j k := by
     rw [← uIcc_of_le hjk, ← segment_eq_uIcc]
-    exact (f.image_segment j k).symm
+    exact (image_segment ℝ f j k).symm
   have hl : piece L = f '' Icc 0 u := himg 0 u hu.1.1
   have hr : piece R = f '' Icc v 1 := himg v 1 hv.1.2
   have hLR : (piece L ∩ piece R).Subsingleton := by

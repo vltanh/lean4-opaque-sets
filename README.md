@@ -3,14 +3,20 @@
 How far above half the surface area must a barrier lie if it meets every line through a given convex body? The manuscript proposes a lower bound in every dimension. For a body with ordered John semiaxes $a_1\ge\cdots\ge a_n>0$, the proposed additive scale is
 $$F(a)=\left(\prod_{i=1}^{n-2}a_i\right)\frac{a_n^2}{a_{n-1}}.$$
 
-The Lean source gives an affine cone with the prescribed John axes and an upper excess of order $F(a)$. For the lower bound it reduces every dimension and every rectifiable competitor to one explicit planar width inequality. That inequality for all planar convex bodies remains a proof obligation. The draft also gives an exact finite-rectangle reduction for compact targets and transfers Tanaka’s equilateral estimate to the unrestricted Hausdorff infimum. [Statement fidelity](formalization.md) · [Manuscript](paper/sharp-jones-gap.md)
+The Lean draft gives the unrestricted lower bound and a cone with matching axis dependence for every prescribed list of positive semiaxes. Its planar estimate is $10^{-700}w^2/(8D)$ for width $w$ and diameter $D$. The constant is uniform and deliberately small. The scripts have not been compiled or kernel-checked. [Main declarations](OpaqueSets/SharpJones.lean) · [Statement fidelity](formalization.md) · [Manuscript](paper/sharp-jones-gap.md)
 
 | Declaration in `OpaqueSets.Palomar` | Statement |
 |---|---|
+| `matching_jones_bounds` | The unrestricted lower estimate and prescribed-axis upper construction have the same dependence on the semiaxes. |
+| `sharp_jones_lower` | A dimension-dependent positive multiple of $F(a)$ bounds the additive excess from below. |
+| `normalized_planar_gap` | The gap is at least $10^{-700}$ for every planar convex body between the concentric disks of radii one and two. |
+| `planar_width_bound` | The unrestricted planar excess is at least $10^{-700}w^2/(8D)$. |
 | `finite_rectangular_approximation` | Any strictly larger cost ceiling permits a finite family of rectangular faces that meets every target line. |
 | `finite_rectangle_infimum` | The infimum of summed rectangular costs equals the unrestricted infimum. |
 | `unit_equilateral_bound` | The unrestricted infimum for the unit equilateral triangle is at least $1.500166$, using Toru Tanaka’s estimate. |
 | `sharp_lower_from_planar_width` | The planar width inequality implies the general John-axis lower bound. |
+| `fixed_body_gap` | Every fixed compact convex body with interior has an unrestricted positive additive Jones gap in dimension at least two. The constant may depend on the body. |
+| `planar_gap` | Every full-dimensional compact convex planar body has positive unrestricted half-perimeter excess. |
 | `matching_cone` | For every dimension $n\ge2$ and every positive ordered axis list, an affine cone has those John axes and the required upper bound. |
 | `conditional_sharp_lower` | A quantitative planar width estimate and the listed slicing data give the stated lower bound for every body and barrier. |
 | `conditional_fixed_body_gap` | Strict planar gaps for each full body and averaged rectifiable slicing give one positive gap for all barriers of a fixed body. |

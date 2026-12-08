@@ -59,11 +59,13 @@ theorem rectangleInf_eq_barrierInf {m : ℕ} {K : Set (Space (m+2))}
     change rectangleInf K ≤ hmeasure (m+1) B
     by_contra! hlt
     obtain ⟨ι,I,F,hop,hf,hcost⟩ := finite_rectangular_barrier_below hK hr hb hlt
+    letI : Fintype ι := I
     have hi : rectangleInf K ≤ ∑ i, hmeasure (m+1) (F i) :=
       sInf_le ⟨ι,I,F,hop,hf,rfl⟩
     exact (not_lt_of_ge hi) hcost
   · apply le_sInf
     rintro z ⟨ι,I,F,hop,hf,rfl⟩
+    letI : Fintype ι := I
     exact (barrierInf_le_measure (rectifiable_rectangle_union F hf) hop).trans
       (measure_iUnion_fintype_le (hmeasure (m+1)) F)
 

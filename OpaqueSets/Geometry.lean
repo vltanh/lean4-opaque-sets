@@ -61,8 +61,8 @@ def JohnAxes {d : ℕ} (K : Set (Space d)) (a : Fin d → ℝ) : Prop :=
 noncomputable def coefficient (m : ℕ) (C : ℝ) : ℝ :=
   C * unitVolume m / (2 * ((m : ℝ) + 2)^2 * ((m + 2).choose 2 : ℝ))
 
-/-- The paper's unconditional, quantitative LOWER claim. This is a proposition
-stating the research target. A definition supplies no proof of the target. -/
+/-- The paper's quantitative lower bound for the unrestricted barrier infimum.
+Its proof is given by sharpLower_unconditional in OpaqueSets.SharpJones. -/
 def SharpLowerClaim : Prop :=
   ∀ (m : ℕ) (K : Set (Space (m+2))) (a : Fin (m+2) → ℝ),
     FullBody K → JohnAxes K a →

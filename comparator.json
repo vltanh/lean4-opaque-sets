@@ -15,6 +15,12 @@
     "OpaqueSets.Palomar.finite_rectangle_infimum",
     "OpaqueSets.Palomar.unit_equilateral_bound",
     "OpaqueSets.Palomar.sharp_lower_from_planar_width",
+    "OpaqueSets.Palomar.planar_gap",
+    "OpaqueSets.Palomar.fixed_body_gap",
+    "OpaqueSets.Palomar.normalized_planar_gap",
+    "OpaqueSets.Palomar.planar_width_bound",
+    "OpaqueSets.Palomar.sharp_jones_lower",
+    "OpaqueSets.Palomar.matching_jones_bounds",
     "OpaqueSets.Palomar.matching_cone"
   ],
   "permitted_axioms": [

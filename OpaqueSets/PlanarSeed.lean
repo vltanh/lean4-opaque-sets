@@ -104,9 +104,13 @@ theorem finite_equilateral_barrier_lower {ι : Type*} (s : Finset ι) (a b : ι 
   exact PlanarOpaqueSets.equilateralTriangle_opaque_lower_bound B
 
 open PlanarOpaqueSets in
-/-- The three sides cover the topological frontier, so its Hausdorff
-length is at most three. The inequality suffices for the excess bound. -/
-theorem equilateral_frontier_le_three : hmeasure 1 (frontier unitEquilateralTriangle) ≤ 3 := by
+/-- The unit triangle's frontier is covered by its three unit segments. -/
+theorem equilateral_edge_data :
+    let A := mkE2 0 0
+    let B := mkE2 1 0
+    let C := mkE2 (1/2) (Real.sqrt 3/2)
+    (frontier unitEquilateralTriangle ⊆ (segment ℝ A B ∪ segment ℝ B C) ∪ segment ℝ A C) ∧
+      dist A B = 1 ∧ dist B C = 1 ∧ dist A C = 1 := by
   let A := mkE2 0 0
   let B := mkE2 1 0
   let C := mkE2 (1/2) (Real.sqrt 3/2)
@@ -167,6 +171,16 @@ theorem equilateral_frontier_le_three : hmeasure 1 (frontier unitEquilateralTria
     have h := dist_sq_eq A C
     simp [A,C,← show k = Real.sqrt 3 from rfl] at h
     nlinarith [dist_nonneg (x := A) (y := C)]
+  exact ⟨hfront,hAB,hBC,hAC⟩
+
+open PlanarOpaqueSets in
+/-- The three sides cover the topological frontier, so its Hausdorff
+length is at most three. The inequality suffices for the excess bound. -/
+theorem equilateral_frontier_le_three : hmeasure 1 (frontier unitEquilateralTriangle) ≤ 3 := by
+  let A := mkE2 0 0
+  let B := mkE2 1 0
+  let C := mkE2 (1/2) (Real.sqrt 3/2)
+  obtain ⟨hfront,hAB,hBC,hAC⟩ := equilateral_edge_data
   calc
     _ ≤ _ := measure_mono hfront
     _ ≤ hmeasure 1 (segment ℝ A B ∪ segment ℝ B C) + hmeasure 1 (segment ℝ A C) := measure_union_le _ _

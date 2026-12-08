@@ -38,8 +38,7 @@ private theorem exists_frame_normal {d : ℕ} (v w : Space d) (he : ‖v‖=‖w
   let R : FrameOrthogonal d := ⟨S.toMatrix b.toBasis b.toBasis,S.toMatrix_mem_unitaryGroup b b⟩
   have ent (j i : Fin d) : R.val j i = S (b i) j := by
     change (LinearMap.toMatrix b.toBasis b.toBasis S.toLinearEquiv.toLinearMap) j i = _
-    rw [LinearMap.toMatrix_apply,OrthonormalBasis.coe_toBasis_repr_apply]
-    rfl
+    rw [LinearMap.toMatrix_apply,OrthonormalBasis.coe_toBasis_repr_apply] <;> rfl
   refine ⟨R,?_⟩
   ext i
   calc

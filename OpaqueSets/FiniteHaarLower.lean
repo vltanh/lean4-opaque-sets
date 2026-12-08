@@ -40,10 +40,9 @@ private theorem SurfaceSliceMass.real_integrals {m : ℕ} {c : Space (m+2)}
       integrable_toReal_of_lintegral_ne_top (D.offsets Q) h.ne⟩
   · rw [integral_congr_ae he,integral_toReal D.orientations.aemeasurable hQ]
     change (∫⁻ Q, (∫⁻ y, hmeasure 1 (haarPlaneChart c U Q y ⁻¹' S)) ∂orthogonalHaar (m+2)).toReal = _
-    rw [D.average, ENNReal.toReal_mul, ENNReal.toReal_ofReal (meanNormalLength_bounds m).1.le]
-    rfl
+    rw [D.average, ENNReal.toReal_mul, ENNReal.toReal_ofReal (meanNormalLength_bounds m).1.le] <;> rfl
 
-private noncomputable def finite_polytope_coarea {m : ℕ} (V : Finset (Space (m+2)))
+noncomputable def finite_polytope_coarea {m : ℕ} (V : Finset (Space (m+2)))
     (hP : FullBody (convexHull ℝ (V : Set (Space (m+2))))) {ι : Type} [Fintype ι]
     (F : ι → Set (Space (m+2))) (hF : ∀ i, ∃ (f : Space (m+1) → Space (m+2))
       (w : Fin (m+1) → ℝ), Isometry f ∧ F i=f '' coordinateRectangle w)

@@ -18,7 +18,7 @@ Kiderlen's introduction after (1.4) explicitly asks for a positive delta(K) for 
 
 ## Very recent overlapping literature
 
-A [Palomar record dated December 5, 2026](https://delphi.science/r/palomar/PALOMAR-2026-12-05-000065), Toru Tanaka, *Planar Opaque Set Lower Bounds for Unit Square, Unit Disk, and Equilateral Triangle*, reports a machine-checked formalization claiming bounds 2.001472 (unrestricted unit square), 2.00331 (interior unit square), pi+0.0000894 (unit disk), and 1.500166 (unit equilateral triangle). We have not independently audited its definitions, assumptions or kernel proof. It is not a dependency of this draft. If the disk claim is confirmed in the appropriate rectifiable class, the ball lifting formula would immediately give 2*pi+0.0001788 for the unit solid ball in R^3.
+A [Palomar record dated December 5, 2026](https://delphi.science/r/palomar/PALOMAR-2026-12-05-000065), Toru Tanaka, *Planar Opaque Set Lower Bounds for Unit Square, Unit Disk, and Equilateral Triangle*, reports a machine-checked formalization claiming bounds 2.001472 (unrestricted unit square), 2.00331 (interior unit square), pi+0.0000894 (unit disk), and 1.500166 (unit equilateral triangle). PR #1 now incorporates the MIT-licensed equilateral theorem and its supporting Lean modules. The transfer from countable curve families to this project’s Hausdorff barrier infimum is included in the source. The combined package remains uncompiled. If the disk claim is confirmed in the appropriate rectifiable class, the ball lifting formula would immediately give 2*pi+0.0001788 for the unit solid ball in R^3.
 
 ## Interpretation
 

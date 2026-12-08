@@ -25,11 +25,12 @@ public import OpaqueSets.PrismBarrier
 public import OpaqueSets.PlanarCrofton
 public import OpaqueSets.EquilateralInfimum
 public import OpaqueSets.PolytopeLimit
-public import OpaqueSets.PlanarExtreme
+public import OpaqueSets.JonesStrict
+public import OpaqueSets.SharpJones
 
 public section
 
-open MeasureTheory Set
+open MeasureTheory Set Metric
 open scoped ENNReal BigOperators InnerProductSpace
 
 namespace OpaqueSets
@@ -137,6 +138,33 @@ theorem unit_equilateral_bound :
 /-- One planar width estimate implies the quantitative lower bound in every dimension. -/
 theorem sharp_lower_from_planar_width (hplane : PlanarWidthEstimate (1 / 10^700)) : SharpLowerClaim := by
   exact sharpLower_of_planarWidth hplane
+
+/-- Every full-dimensional compact convex planar body has positive unrestricted half-perimeter excess. -/
+theorem planar_gap (K : Set (Space 2)) (hK : FullBody K) : 0 < planarJonesGap K := by
+  exact planarJonesGap_positive K hK
+
+/-- Every fixed compact convex body with interior in every dimension at least two has a strictly positive additive gap in the unrestricted Jones inequality. -/
+theorem fixed_body_gap {m : ℕ} {K : Set (Space (m+2))} (hK : FullBody K) :
+    ∃ g : ℝ, 0 < g ∧ hmeasure (m+1) (frontier K)/2 + ENNReal.ofReal g ≤ barrierInf K := by
+  exact fixedBodyJonesGap hK
+
+/-- All convex bodies between the concentric disks of radii one and two have unrestricted Jones excess of at least ten to the power minus seven hundred. -/
+theorem normalized_planar_gap {K : Set (Space 2)} (hK : FullBody K)
+    (hin : closedBall (0 : Space 2) 1 ⊆ K) (hout : K ⊆ closedBall 0 2) :
+    (1:ℝ)/10^700 ≤ planarJonesGap K := by
+  exact normalized_planar_explicit_gap hK hin hout
+
+/-- Every finite-cost planar barrier has the stated excess in terms of minimum width and diameter. -/
+theorem planar_width_bound : PlanarWidthEstimate (1/10^700) := by
+  exact planarWidth_unconditional
+
+/-- The unrestricted barrier infimum exceeds half the boundary measure by the stated explicit John-axis correction. -/
+theorem sharp_jones_lower : SharpLowerClaim := by
+  exact sharpLower_unconditional
+
+/-- The lower estimate in every dimension and the upper construction for every positive ordered axis list have the same shape dependence. -/
+theorem matching_jones_bounds : SharpLowerClaim ∧ MatchingConeClaim := by
+  exact matching_jones_shape_bounds
 
 /-- For every positive ordered list of axes, an actual full-dimensional cone with those John semiaxes attains the asserted order of upper excess. -/
 theorem matching_cone : MatchingConeClaim := by

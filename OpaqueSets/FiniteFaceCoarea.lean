@@ -54,7 +54,7 @@ private theorem one_face_centered {m : ℕ} (c : Space (m+2))
           change haarPlaneChart c U Q y (planeBlock v) = w
           rw [haarPlaneChart_apply,← hv,frameJoin_blocks]
           simp [v,hE]
-        exact ⟨planeBlock v,show e (planeBlock v) ∈ S from hx ▸ hw,congrArg E hx⟩
+        exact ⟨planeBlock v,show e (planeBlock v) ∈ S by rwa [hx],congrArg E hx⟩
     rw [← hset]
     exact ((E.isometry.comp e.isometry).euclideanHausdorffMeasure_image (d:=1) _).symm
   have hd Q := rotated_face_section_data (U ν) hnorm _ (E '' S) hm' hs' Q
@@ -118,8 +118,8 @@ private theorem rectangle_unit_normal {k : ℕ} (f : Space k → Space (k+1))
   intro x
   have hvx : f x-f 0 ∈ V := by
     refine ⟨x-0,?_⟩
-    exact g.toAffineMap.linearMap_vsub x 0
-  have hx := V.inner_left_of_mem_orthogonal hvx ν.property
+    exact g.toAffineMap.linear_apply_vsub x 0
+  have hx := Submodule.inner_left_of_mem_orthogonal hvx ν.property
   rw [inner_sub_right,sub_eq_zero] at hx
   exact hx
 

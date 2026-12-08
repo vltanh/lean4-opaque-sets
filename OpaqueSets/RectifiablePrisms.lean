@@ -93,8 +93,7 @@ private theorem frameFor_apply {k : ℕ} (V : Submodule ℝ (Space (k+1)))
       (N (Vᗮ.orthogonalProjectionOnto x)) := by
   change sheetCoordinates k ((LinearIsometryEquiv.withLpProdCongr 2 b.repr N)
       (V.orthogonalDecomposition x)) = _
-  rw [Submodule.orthogonalDecomposition_apply]
-  rfl
+  rw [Submodule.orthogonalDecomposition_apply] <;> rfl
 
 /-- The Euclidean norm of a horizontal displacement is bounded by this
 constant times its coordinate sup norm. -/

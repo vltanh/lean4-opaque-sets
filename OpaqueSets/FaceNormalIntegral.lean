@@ -97,16 +97,14 @@ theorem hyperplane_section_data {m : ℕ} (ν : Space (m+2)) (hν : ‖ν‖=1)
   · let u := horizontalPart (horizontalPart ν)
     have heq (z : Space (m+2)) : ⟪ν,z⟫_ℝ = ⟪u,faceOffset m z⟫_ℝ := by
       rw [split_height_inner ν z,split_height_inner (horizontalPart ν) (horizontalPart z)]
-      simp only [horizontalPart_apply,hb,hc,zero_mul,add_zero]
-      rfl
+      simp only [horizontalPart_apply,hb,hc,zero_mul,add_zero] <;> rfl
     have hnon : ⟪u,faceOffset m ν⟫_ℝ = 1 := by
       rw [← heq, real_inner_self_eq_norm_sq,hν,one_pow]
     let L := (innerSL ℝ u).toLinearMap
     let H := (affineSpan ℝ ({d} : Set ℝ)).comap L.toAffineMap
     have hmem (y : Space m) : y ∈ H ↔ ⟪u,y⟫_ℝ = d := by
       change L y ∈ affineSpan ℝ ({d} : Set ℝ) ↔ _
-      rw [AffineSubspace.mem_affineSpan_singleton]
-      rfl
+      rw [AffineSubspace.mem_affineSpan_singleton] <;> rfl
     have hproper : H ≠ ⊤ := by
       intro h
       have hall (y : Space m) : y ∈ H := by rw [h]; trivial

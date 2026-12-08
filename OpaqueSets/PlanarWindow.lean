@@ -93,9 +93,36 @@ theorem arbitrary_window_gap {K : Set (Space 2)} (F : List Seg) (hop : AlmostOpa
   let P := ∫⁻ θ in Icc (0:ℝ) Real.pi, volume (proj θ '' K)
   have H : ENNReal.ofReal (P.toReal+κ) ≤ ENNReal.ofReal (2*totalLen F) := by
     rw [ENNReal.ofReal_add ENNReal.toReal_nonneg hκ]
-    exact (add_le_add_right (ENNReal.ofReal_toReal_le P) _).trans hfull
+    exact (add_le_add_right (ENNReal.ofReal_toReal_le (a := P)) _).trans hfull
   have hr := (ENNReal.ofReal_le_ofReal_iff (by linarith [totalLen_nonneg F])).mp H
   change P.toReal/2+κ/2 ≤ _
   linarith
+
+/-- The loss for two separated disks, in any orientation, for the complete
+barrier and an arbitrary remainder of its segments. -/
+theorem oriented_facing_list_gap {K : Set (Space 2)} (A B R : List Seg) (c : Space 2) (φ : ℝ)
+    {r d δ η : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hδ : 0 < δ) (hδπ : 2*δ ≤ Real.pi) (hη : 0 < η)
+    (hop : AlmostOpaque K (R++(A++B)) 0)
+    (hencA : ∀ s ∈ A, s.toSet ⊆ Metric.closedBall c r)
+    (hencB : ∀ s ∈ B, s.toSet ⊆ Metric.closedBall (c + d • dirVec φ) r)
+    (hangA : ∀ s ∈ A, 2*δ*s.len ≤ s.projLen (φ+Real.pi/2))
+    (hangB : ∀ s ∈ B, 2*δ*s.len ≤ s.projLen (φ+Real.pi/2))
+    (hlenA : η ≤ totalLen A) (hlenB : η ≤ totalLen B)
+    (hsep : δ*η ≤ d*Real.sin δ-2*r) :
+    (∫⁻ θ in Icc (0:ℝ) Real.pi, volume (proj θ '' K)).toReal/2 +
+      ((δ*η)^2/(d+2*r))/2 ≤ totalLen (R++(A++B)) := by
+  let F := R++(A++B)
+  let J := Icc (φ+Real.pi/2-δ) (φ+Real.pi/2+δ)
+  let κ := (δ*η)^2/(d+2*r)
+  have hκ : 0 ≤ κ := div_nonneg (sq_nonneg _) (by linarith)
+  have hpair := oriented_facing_disks_saving A B c φ hr hd hδ hη hencA hencB hangA hangB
+    hlenA hlenB hsep
+  have hmatch := matching_interval_waste (I := J) (F_in := F) (F_rem := R)
+    [(A,B)] (fun _ => κ) (by simp [hκ])
+    (by intro α; simp [F,unionProj_append]) (by simp [F,List.map_append,List.sum_append])
+    (by simpa only [List.mem_singleton,forall_eq] using hpair)
+  apply arbitrary_window_gap F hop hκ (J := J) measurableSet_Icc (l := φ+Real.pi/2-δ)
+  · exact fun θ hθ => ⟨hθ.1,by linarith [hθ.2]⟩
+  · simpa using hmatch
 
 end OpaqueSets

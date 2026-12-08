@@ -30,7 +30,7 @@ theorem complementary_orthogonal_det {p q : Type*} [Fintype p] [Fintype q]
   have hmult : M.transpose * Matrix.fromBlocks A 0 C (1 : Matrix q q ℝ) =
       Matrix.fromBlocks (1 : Matrix p p ℝ) C.transpose 0 D.transpose := by
     rw [← he, Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply]
-    simp only [mul_zero, mul_one, zero_add, hgram.1, hgram.2.2.1]
+    simp only [Matrix.mul_zero, Matrix.mul_one, zero_add, hgram.1, hgram.2.2.1]
   have hm : |M.det| = 1 := by
     have hd := congrArg Matrix.det hM
     rw [Matrix.det_mul,Matrix.det_transpose,Matrix.det_one,← sq] at hd

@@ -410,6 +410,71 @@ theorem uniform_planar_deficit_between_disks {r R : ℝ} (hr : 0 < r)
   rw [planarJonesGap_pos_smul (inv_pos.mpr hr)] at h
   simpa only [← mul_assoc, mul_inv_cancel₀ hr.ne', one_mul] using mul_le_mul_of_nonneg_left h hr.le
 
+/-- A single averaged coarea identity for a competitor turns a uniform gap on
+central planar sections into a lower bound on its actual ambient cost. -/
+theorem competitor_gap_of_central_sections {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {K B : Set (Space (m+2))}
+    (c : Space (m+2)) {r R t : ℝ} (hr : 0<r) (ht : 0<t)
+    (hin : Metric.closedBall c r ⊆ K) (hout : K ⊆ Metric.closedBall c R)
+    (hstrict : ∀ L : Set (Space 2), FullBody L → 0 < planarJonesGap L)
+    (hcentral : ∀ L : Set (Space 2), IsCompact L → Convex ℝ L →
+      Metric.closedBall 0 (r/2) ⊆ L → L ⊆ Metric.closedBall 0 (R+r/2) → t ≤ planarJonesGap L)
+    (chart : Ω → Space m → PlaneChart m) (hcenter : ∀ ω y, dist (chart ω y 0) c ≤ ‖y‖)
+    (hb : BlocksLines K B) (F : FixedBodyCoarea μ chart K B) :
+    volume.real (Metric.closedBall (0 : Space m) (r/2))*t ≤
+      (hmeasure (m+1)).real B-(hmeasure (m+1)).real (frontier K)/2 := by
+  classical
+  let U := Metric.closedBall (0 : Space m) (r/2)
+  let g := volume.real U * t
+  have hg : 0 ≤ g := mul_nonneg ENNReal.toReal_nonneg ht.le
+  have hdir : ∀ᵐ ω ∂μ, g ≤ ∫ y, sectionExcess K B (chart ω y) := by
+    filter_upwards [F.regular, F.inner_integrable] with ω hreg hint
+    have hpt : ∀ᵐ y ∂(volume : Measure (Space m)),
+        U.indicator (fun _ => t) y ≤ sectionExcess K B (chart ω y) := by
+      filter_upwards [hreg] with y hy
+      let e := chart ω y
+      rcases hy with hempty | ⟨hbody,hrect,hfinite,_⟩
+      · have hmiss : y ∉ U := by
+          intro hyU
+          have hd : dist (e 0) c ≤ r/2 := (hcenter ω y).trans (by
+            simpa only [U, Metric.mem_closedBall,dist_zero_right] using hyU)
+          have hz : (0 : Space 2) ∈ e ⁻¹' K :=
+            innerSection_contains_disk e hin hd (Metric.mem_closedBall_self (half_pos hr).le)
+          rw [show e ⁻¹' K = ∅ from hempty] at hz
+          exact hz
+        rw [Set.indicator_of_notMem hmiss]
+        simpa [sectionExcess, hempty] using (ENNReal.toReal_nonneg :
+          0 ≤ (hmeasure 1 ((chart ω y) ⁻¹' B)).toReal)
+      · have hcost : planarJonesGap (e ⁻¹' K) ≤ sectionExcess K B e := by
+          unfold planarJonesGap sectionExcess
+          apply sub_le_sub_right
+          exact ENNReal.toReal_mono hfinite (barrierInf_le_measure hrect (blocksLines_section hb e))
+        apply le_trans _ hcost
+        by_cases hyU : y ∈ U
+        · rw [Set.indicator_of_mem hyU]
+          have hd : dist (e 0) c ≤ r/2 := (hcenter ω y).trans (by
+            simpa only [U, Metric.mem_closedBall,dist_zero_right] using hyU)
+          apply hcentral _ hbody.1 hbody.2.1 (innerSection_contains_disk e hin hd)
+          intro x hx
+          apply Metric.mem_closedBall.mpr
+          calc
+            dist x 0 = dist (e x) (e 0) := (e.isometry.dist_eq _ _).symm
+            _ ≤ dist (e x) c + dist c (e 0) := dist_triangle _ _ _
+            _ ≤ R+r/2 := add_le_add (Metric.mem_closedBall.mp (hout hx))
+              ((dist_comm c (e 0)).trans_le hd)
+        · rw [Set.indicator_of_notMem hyU]
+          exact (hstrict _ hbody).le
+    have hnon : ∀ᵐ y ∂(volume : Measure (Space m)), 0 ≤ U.indicator (fun _ => t) y := by
+      apply ae_of_all
+      intro y
+      by_cases hy : y ∈ U <;> simp [hy, ht.le]
+    have hi := integral_mono_of_nonneg hnon hint hpt
+    have hmeas : MeasurableSet U := Metric.isClosed_closedBall.measurableSet
+    simpa only [integral_indicator hmeas, setIntegral_const, smul_eq_mul, g] using hi
+  have h := integral_mono_ae (integrable_const g) F.outer_integrable hdir
+  rw [F.coarea] at h
+  exact unnormalizeGap _ _ _ _ F.pos F.le_one hg (by simpa using h)
+
 /-- In a fixed body, pointwise planar strictness suffices for a uniform gap
 over every finite-area rectifiable barrier. A central ball of offsets supplies
 a common compact family of sections. This argument needs no rate for the
@@ -442,49 +507,6 @@ theorem fullBody_exists_gap_of_planar_strict_and_coarea {m : ℕ} {Ω : Type*} [
   intro B hrB hb hf
   rw [hdim] at hrB hf ⊢
   obtain ⟨F⟩ := hslices B hrB hb hf
-  have hdir : ∀ᵐ ω ∂μ, g ≤ ∫ y, sectionExcess K B (chart ω y) := by
-    filter_upwards [F.regular, F.inner_integrable] with ω hreg hint
-    have hpt : ∀ᵐ y ∂(volume : Measure (Space m)),
-        U.indicator (fun _ => t) y ≤ sectionExcess K B (chart ω y) := by
-      filter_upwards [hreg] with y hy
-      let e := chart ω y
-      rcases hy with hempty | ⟨hbody,hrect,hfinite,_⟩
-      · have hmiss : y ∉ U := by
-          intro hyU
-          have hd : dist (e 0) c ≤ r/2 := (hcenter ω y).trans (by
-            simpa only [U, Metric.mem_closedBall,dist_zero_right] using hyU)
-          have hz := innerSection_contains_disk e hin hd (Metric.mem_closedBall_self (half_pos hr).le)
-          rw [show e ⁻¹' K = ∅ from hempty] at hz
-          exact hz
-        rw [Set.indicator_of_notMem hmiss]
-        simpa [sectionExcess, hempty] using (ENNReal.toReal_nonneg :
-          0 ≤ (hmeasure 1 ((chart ω y) ⁻¹' B)).toReal)
-      · have hcost : planarJonesGap (e ⁻¹' K) ≤ sectionExcess K B e := by
-          apply sub_le_sub_right
-          exact ENNReal.toReal_mono hfinite (barrierInf_le_measure hrect (blocksLines_section hb e))
-        apply le_trans _ hcost
-        by_cases hyU : y ∈ U
-        · rw [Set.indicator_of_mem hyU]
-          have hd : dist (e 0) c ≤ r/2 := (hcenter ω y).trans (by
-            simpa only [U, Metric.mem_closedBall,dist_zero_right] using hyU)
-          apply hcentral _ hbody.1 hbody.2.1 (innerSection_contains_disk e hin hd)
-          intro x hx
-          apply Metric.mem_closedBall.mpr
-          calc
-            dist x 0 = dist (e x) (e 0) := (e.isometry.dist_eq _ _).symm
-            _ ≤ dist (e x) c + dist c (e 0) := dist_triangle _ _ _
-            _ ≤ R+r/2 := add_le_add (Metric.mem_closedBall.mp (hout hx)) (by simpa only [dist_comm c (e 0)] using hd)
-        · rw [Set.indicator_of_notMem hyU]
-          exact (hstrict _ hbody).le
-    have hnon : ∀ᵐ y ∂(volume : Measure (Space m)), 0 ≤ U.indicator (fun _ => t) y := by
-      apply ae_of_all
-      intro y
-      by_cases hy : y ∈ U <;> simp [hy, ht.le]
-    have hi := integral_mono_of_nonneg hnon hint hpt
-    have hmeas : MeasurableSet U := Metric.isClosed_closedBall.measurableSet
-    simpa only [integral_indicator hmeas, setIntegral_const, smul_eq_mul, g] using hi
-  have h := integral_mono_ae (integrable_const g) F.outer_integrable hdir
-  rw [F.coarea] at h
-  exact unnormalizeGap _ _ _ _ F.pos F.le_one hg.le (by simpa using h)
+  exact competitor_gap_of_central_sections μ c hr ht hin hout hstrict hcentral chart hcenter hb F
 
 end OpaqueSets

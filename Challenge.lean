@@ -3,13 +3,12 @@ module
 public import Mathlib
 
 /-! Affine line incidence, a cone barrier, and the reductions used in the
-shape-dependent Jones-gap manuscript. The cone construction has no additional
-geometric assumptions. The qualitative and quantitative lower bounds use the
-planar and sectional hypotheses displayed in their statements. -/
+shape-dependent Jones-gap manuscript. The final declarations state the explicit
+planar width inequality, unrestricted lower bound and prescribed-axis cone bound. -/
 
 @[expose] public section
 
-open MeasureTheory Set
+open MeasureTheory Set Metric
 open scoped ENNReal BigOperators InnerProductSpace
 
 namespace OpaqueSets
@@ -80,7 +79,7 @@ def JohnAxes {d : ℕ} (K : Set (Space d)) (a : Fin d → ℝ) : Prop :=
 noncomputable def coefficient (m : ℕ) (C : ℝ) : ℝ :=
   C * unitVolume m / (2 * ((m : ℝ) + 2)^2 * ((m + 2).choose 2 : ℝ))
 
-/-- The unconditional LOWER target of the paper. It appears as the conclusion of a conditional theorem below. -/
+/-- The paper’s unrestricted lower bound for the actual Hausdorff barrier infimum. -/
 def SharpLowerClaim : Prop :=
   ∀ (m : ℕ) (K : Set (Space (m+2))) (a : Fin (m+2) → ℝ),
     FullBody K → JohnAxes K a →
@@ -303,6 +302,33 @@ theorem unit_equilateral_bound :
 
 /-- One planar width estimate implies the quantitative lower bound in every dimension. -/
 theorem sharp_lower_from_planar_width (hplane : PlanarWidthEstimate (1 / 10^700)) : SharpLowerClaim := by
+  sorry
+
+/-- Every full-dimensional compact convex planar body has positive unrestricted half-perimeter excess. -/
+theorem planar_gap (K : Set (Space 2)) (hK : FullBody K) : 0 < planarJonesGap K := by
+  sorry
+
+/-- Every fixed compact convex body with interior in every dimension at least two has a strictly positive additive gap in the unrestricted Jones inequality. -/
+theorem fixed_body_gap {m : ℕ} {K : Set (Space (m+2))} (hK : FullBody K) :
+    ∃ g : ℝ, 0 < g ∧ hmeasure (m+1) (frontier K)/2 + ENNReal.ofReal g ≤ barrierInf K := by
+  sorry
+
+/-- All convex bodies between the concentric disks of radii one and two have unrestricted Jones excess of at least ten to the power minus seven hundred. -/
+theorem normalized_planar_gap {K : Set (Space 2)} (hK : FullBody K)
+    (hin : closedBall (0 : Space 2) 1 ⊆ K) (hout : K ⊆ closedBall 0 2) :
+    (1:ℝ)/10^700 ≤ planarJonesGap K := by
+  sorry
+
+/-- Every finite-cost planar barrier has the stated excess in terms of minimum width and diameter. -/
+theorem planar_width_bound : PlanarWidthEstimate (1/10^700) := by
+  sorry
+
+/-- The unrestricted barrier infimum exceeds half the boundary measure by the stated explicit John-axis correction. -/
+theorem sharp_jones_lower : SharpLowerClaim := by
+  sorry
+
+/-- The lower estimate in every dimension and the upper construction for every positive ordered axis list have the same shape dependence. -/
+theorem matching_jones_bounds : SharpLowerClaim ∧ MatchingConeClaim := by
   sorry
 
 /-- For every positive ordered list of axes, an actual full-dimensional cone with those John semiaxes attains the asserted order of upper excess. -/

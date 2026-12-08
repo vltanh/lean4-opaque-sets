@@ -32,9 +32,9 @@ private theorem scaled_list_lengths (k : ℝ) (F : List Seg) :
   | cons s F ih => simpa only [totalLen,List.map_cons,List.sum_cons,mul_add] using
       congrArg (fun z => k*s.len+z) ih
 
-/-- Crossing loss for two disks with separatingly separated centers. Every
-member of the two lists has vertical projection at least 2δ times its
-length. On a window of angular half-width δ it therefore contributes at
+/-- Crossing loss for two disks with centers separated in direction φ. Every
+member of the two lists has projection perpendicular to φ at least
+2δ times its length. On a window of angular half-width δ it therefore contributes at
 least δ times its length to the crossing estimate. -/
 theorem oriented_facing_disks_saving (A B : List Seg) (c : Space 2) (φ : ℝ)
     {r d δ η : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hδ : 0 < δ) (hη : 0 < η)
@@ -120,45 +120,6 @@ theorem facing_disks_saving (A B : List Seg) (c : Space 2)
   simpa only [zero_add] using oriented_facing_disks_saving A B c 0 hr hd hδ hη hencA
     (he.symm ▸ hencB) (fun s hs => (hv s).symm ▸ hangA s hs)
     (fun s hs => (hv s).symm ▸ hangB s hs) hlenA hlenB hsep
-
-/-- A reciprocal crossing in two separated disks forces a positive gap for
-the *whole* opaque list, including an arbitrary remainder. -/
-theorem facing_disks_list_gap {K : Set (Space 2)} (A B R : List Seg) (c : Space 2)
-    {r d δ η : ℝ} (hr : 0 ≤ r) (hd : 0 < d) (hδ : 0 < δ) (hδπ : δ ≤ Real.pi/2) (hη : 0 < η)
-    (hop : AlmostOpaque K (R++(A++B)) 0)
-    (hencA : ∀ s ∈ A, s.toSet ⊆ Metric.closedBall c r)
-    (hencB : ∀ s ∈ B, s.toSet ⊆ Metric.closedBall (c + mkE2 d 0) r)
-    (hangA : ∀ s ∈ A, 2*δ*s.len ≤ |s.b 1-s.a 1|)
-    (hangB : ∀ s ∈ B, 2*δ*s.len ≤ |s.b 1-s.a 1|)
-    (hlenA : η ≤ totalLen A) (hlenB : η ≤ totalLen B)
-    (hsep : δ*η ≤ d*Real.sin δ-2*r) :
-    (∫⁻ α in Icc (0:ℝ) Real.pi, volume (proj α '' K)).toReal/2 +
-      (δ*η)^2/(2*(d+2*r)) ≤ totalLen (R++(A++B)) := by
-  let F := R++(A++B)
-  let J := Icc (Real.pi/2-δ) (Real.pi/2+δ)
-  let κ := (δ*η)^2/(d+2*r)
-  have hκ : 0 ≤ κ := div_nonneg (sq_nonneg _) (by linarith)
-  have hpair := facing_disks_saving A B c hr hd hδ hη hencA hencB hangA hangB hlenA hlenB hsep
-  have hmatch := matching_interval_waste (I := J) (F_in := F) (F_rem := R)
-    [(A,B)] (fun _ => κ) (by simp [hκ])
-    (by intro α; simp [F,unionProj_append])
-    (by simp [F,List.map_append,List.sum_append])
-    (by simpa only [List.mem_singleton,forall_eq] using hpair)
-  have hpk := ENNReal.ofReal_toReal_le (∫⁻ α in Icc (0:ℝ) Real.pi, volume (proj α '' K))
-  have h := crofton_disjoint_intervals_waste (F_in := F) (F_out := []) (c_out := 0) hop
-    (le_refl _) (le_refl _) (fun α => Set.subset_union_left)
-    (by simp [F,totalLen]) hpk (by simp [unionProj_nil,totalLen])
-    [(J,κ)] (by simp [J]) (by
-      simp only [List.mem_singleton,forall_eq]
-      exact fun x hx => ⟨by linarith [hx.1],by linarith [hx.2]⟩)
-    (by simp) (by simp [hκ]) (by simpa using hmatch)
-  simp only [List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,sub_zero,
-    mul_zero,totalLen] at h
-  change _/2+_ ≤ totalLen F
-  have he : (δ*η)^2/(2*(d+2*r)) = κ/2 := by dsimp [κ]; ring
-  rw [he]
-  change _ ≤ 2*totalLen F at h
-  linarith
 
 /-- High-angle pieces relative to an unoriented center line. -/
 noncomputable def tiltedPieces (F : List Seg) (φ σ : ℝ) : List Seg :=

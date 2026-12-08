@@ -1,11 +1,11 @@
 version: v0.4
 project:
-  name: Prescribed-axis cone barriers and reductions for the shape-dependent Jones gap
+  name: Sharp shape-dependent Jones bounds for opaque barriers
   description: >-
     A cone barrier for each prescribed list of John semiaxes with a uniform quadratic
     upper excess. Supporting proofs cover maximality among all inscribed ellipsoids,
     finite convex boundary measure, finite line covers, planar continuity and Haar frame moments.
-    The sharp lower theorem reduces to a planar width inequality. The finite rectangle infimum and the equilateral bound use the unrestricted Hausdorff barrier definition.
+    An explicit planar width inequality yields the unrestricted sharp lower bound. The finite rectangle infimum and the equilateral bound use the unrestricted Hausdorff barrier definition.
   authors: ["The-Anh Vu-Le", "OpenAI ChatGPT (Lean drafting)"]
   responsible_maintainers: ["The-Anh Vu-Le (vltanh)"]
   license: Apache-2.0
@@ -19,7 +19,7 @@ sources:
     type: research manuscript
     relationship: formalizes
     location: https://github.com/vltanh/lean4-opaque-sets/blob/c7b7c92e9b11e26c79637dd8ab535b8a236c54c0/paper/sharp-jones-gap.md
-    note: Earlier manuscript in the same repository. The cone upper bound and conditional forms of the lower bounds are represented.
+    note: Earlier manuscript in the same repository. The qualitative fixed-body lower bound and matching shape-dependent lower and upper bounds are represented.
   - title: Stability for barriers of n-dimensional convex bodies with surface area close to Jones' bound
     authors: ["Markus Kiderlen"]
     type: preprint
@@ -41,9 +41,9 @@ related_formalizations:
     note: Seven MIT-licensed Lean modules are imported for the numerical equilateral seed and angular projection estimates.
 status:
   scope: >-
-    The prescribed-axis cone upper bound, exact finite rectangle infimum, and unit
-    equilateral bound have no additional geometric hypotheses. The quantitative lower
-    bound in every dimension uses a single planar width inequality. Proof scripts are uncompiled.
+    Source proofs cover the unrestricted shape-dependent lower bound, prescribed-axis
+    cone upper bound, uniform normalized planar estimate, qualitative fixed-body gap
+    and exact finite rectangle infimum. All Lean proof scripts remain uncompiled.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -61,7 +61,7 @@ automation:
 fidelity:
   divergences: >-
     The cone proof uses a larger dimension-only coefficient than the manuscript's
-    graph-area formula. The explicit uniform planar width estimate remains a hypothesis.
+    graph-area formula. The planar estimate uses Tanaka’s equilateral bound and a finite contact argument.
     Geometric coarea and the passage to arbitrary rectifiable competitors are supplied
     through the finite rectangle and polytope route. Disk-specific numerical estimates
     lie outside the compared declarations.
