@@ -1,5 +1,7 @@
 module
 
+/- Adapted from Toru Tanaka's planar-opaque-set-bounds, commit e8b63244eae652bdfc34d297c5c00a1f73c2118e (MIT). See LICENSE in this directory. -/
+
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -49,11 +51,11 @@ noncomputable def RectifiableBarrier.length {K : Set E2} (B : RectifiableBarrier
   ∑' n, eVariationOn (B.curve n) (Set.Icc 0 1)
 
 /-- Centered unit square `[-1/2, 1/2]²` (side length `1`, perimeter `4`, Jones bound `2`). -/
-def unitSquare : Set E2 :=
+noncomputable def unitSquare : Set E2 :=
   {p | |p 0| ≤ 1 / 2 ∧ |p 1| ≤ 1 / 2}
 
 /-- Closed unit disk `{p | ‖p‖ ≤ 1}` (radius `1`, perimeter `2π`, Jones bound `π`). -/
-def unitDisk : Set E2 :=
+noncomputable def unitDisk : Set E2 :=
   Metric.closedBall (0 : E2) 1
 
 /-- Unit equilateral triangle with vertices `(0, 0)`, `(1, 0)`, `(1/2, √3 / 2)`

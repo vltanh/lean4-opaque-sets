@@ -1,5 +1,7 @@
 module
 
+/- Adapted from Toru Tanaka's planar-opaque-set-bounds, commit e8b63244eae652bdfc34d297c5c00a1f73c2118e (MIT). See LICENSE in this directory. -/
+
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.UniformSpace.Compact
 public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal

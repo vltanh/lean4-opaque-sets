@@ -1,6 +1,6 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
   "theorem_names": [
     "OpaqueSets.Palomar.affine_incidence_excess",
     "OpaqueSets.Palomar.lateral_surface_blocks",
@@ -27,5 +27,6 @@
     "propext",
     "Quot.sound",
     "Classical.choice"
-  ]
+  ],
+  "enable_nanoda": true
 }

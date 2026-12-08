@@ -1,0 +1,459 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\proj}{\operatorname{proj}}
+\newcommand{\E}{\mathbb E}
+\title{A sharp shape-dependent Jones bound for opaque barriers}
+\author{The-Anh Vu-Le}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An opaque barrier for a compact convex body meets every affine line meeting the body.
+We give an explicit improvement over half the boundary measure in each dimension
+$n\geq 2$. For a full-dimensional body with John semiaxes
+$a_1\geq\cdots\geq a_n>0$, the improvement is a dimension-dependent multiple of
+$(\prod_{i=1}^{n-2}a_i)a_n^2/a_{n-1}$. For every such axis list an affine cone
+attains the same order. The lower estimate combines a planar bound in terms of
+minimum width and diameter with averaging over two-dimensional sections.
+\end{abstract}
+
+\section{Introduction}
+
+Let $K\subset\R^n$ be compact and convex. A barrier for $K$ is a set
+$B\subset\R^n$ meeting every affine line that meets $K$. We take $B$ to be
+$\HH^{n-1}$-measurable and countably $(n-1)$-rectifiable, meaning that countably
+many Lipschitz images of subsets of $\R^{n-1}$ cover it up to a set of
+$\HH^{n-1}$-measure zero. All of $B$, including its null part, is available
+to meet lines. The barrier may be disconnected and may extend outside $K$.
+Use Euclidean normalization of Hausdorff measure and write
+\[
+ b_n(K)=\inf_B\HH^{n-1}(B),\qquad
+ S(K)=\HH^{n-1}(\partial K),\qquad
+ \Delta_n(K)=b_n(K)-\tfrac12 S(K).
+\]
+The boundary of $K$ is a barrier and has finite surface measure. Jones's
+inequality gives $\Delta_n(K)\geq0$ \cite{jones,kiderlen}. Kawamura,
+Moriyama, Otachi, and Pach obtained body-dependent improvements
+for planar nontriangles \cite{kmop}. Izumi obtained a positive gap for the
+unit equilateral triangle \cite{izumi}. Steinerberger's angular stability
+estimate concerns barriers close to the planar Jones bound \cite{steinerberger}.
+Kiderlen extended stability to higher dimensions and asked whether the
+infimum has a positive gap for each fixed full-dimensional body \cite{kiderlen}.
+
+Let $a_1\geq\cdots\geq a_n>0$ be the ordered semiaxes of the John ellipsoid,
+the inscribed ellipsoid of largest volume. Let $\kappa_j$ denote the volume
+of the unit $j$-ball, with $\kappa_0=1$, and put
+\[
+ F(a)=\left(\prod_{i=1}^{n-2}a_i\right)\frac{a_n^2}{a_{n-1}},
+ \qquad
+ c_n=\frac{10^{-700}\kappa_{n-2}}{2n^2\binom n2}.
+\]
+
+\begin{theorem}\label{thm:main}
+For every full-dimensional compact convex body $K\subset\R^n$, $n\geq2$,
+\[
+ \Delta_n(K)\geq c_nF(a).
+\]
+For each $n\geq2$ there is a constant $C_n>0$ such that, for every prescribed
+positive ordered list $a$, an affine image of a solid circular cone has John
+semiaxes $a$ and satisfies $\Delta_n(K)\leq C_nF(a)$.
+\end{theorem}
+
+In particular, each fixed full-dimensional compact convex body has a
+positive gap. At fixed semiaxes the infimum of the relative deficit
+$\Delta_n(K)/S(K)$ has order $(a_n/a_{n-1})^2$, with constants depending only
+on $n$. The upper construction establishes sharpness over the prescribed-axis
+class.
+
+\section{The planar estimate}\label{sec:plane}
+
+\begin{theorem}\label{thm:planar}
+For a full-dimensional compact convex set $L\subset\R^2$ of minimum width
+$w$ and diameter $D$,
+\[
+ \Delta_2(L)\geq 10^{-700}\frac{w^2}{8D}.
+\]
+\end{theorem}
+
+First consider a finite-length rectifiable barrier $B$ for $L$. Write
+$\ell(u,t)=\{x:u\cdot x=t\}$ for the line with unit normal $u$ and offset $t$.
+On unoriented lines use $d\mu=d\theta\,dt$ with $\theta$ ranging over a
+half-circle. The Crofton and Cauchy formulas give
+\[
+ \int\bigl(\#(B\cap\ell)-\mathbf 1_{\{L\cap\ell\ne\varnothing\}}\bigr)\,d\mu
+ =2\HH^1(B)-\per(L).
+\]
+The integrand is nonnegative because $B$ is a barrier. If an invertible
+linear map $A$ has singular values $s\leq S$, put $q=|A^{-T}u|$.
+The image line has normal $A^{-T}u/q$ and offset $t/q$. Differentiating
+the normal angle gives $1/(|\det A|q^2)$ in absolute value, so the
+line-space Jacobian is $1/(|\det A|q^3)\geq s^2/S$. The incidences and
+intersection counts are preserved. Changing variables and taking the
+infimum gives
+\begin{equation}\label{eq:transport}
+ \Delta_2(AL)\geq \frac{s^2}{S}\Delta_2(L).
+\end{equation}
+Translations preserve the deficit.
+
+Let $\mathbb D$ be the unit disk. The estimate in
+Appendix~\ref{sec:normalized} gives $\Delta_2(Q)\geq10^{-700}$ when
+$\mathbb D\subset Q\subset 2\mathbb D$. By John's inclusion
+\cite{john}, every $L$ is a translate of a linear image of one such $Q$,
+where the linear map has singular values $v\leq u$, the John semiaxes of
+$L$. The diameter and the width in the short-axis direction give
+$D\geq 2u$ and $w\leq4v$. Substitution in \eqref{eq:transport} proves
+Theorem~\ref{thm:planar}.
+
+The sharp order alone also follows using a qualitative normalized gap.
+The affine transport estimate and Izumi's equilateral bound give strictness
+for every nondegenerate triangle. The planar nontriangle theorem
+\cite{kmop} gives strictness for the other full-dimensional bodies.
+The class $\mathbb D\subseteq Q\subseteq 2\mathbb D$ is compact in
+Hausdorff distance. If the distance between $Q$ and $Q'$ is $\delta<1$,
+their support functions give $(1-\delta)Q\subseteq Q'\subseteq(1+\delta)Q$.
+Both $b_2$ and perimeter are monotone and homogeneous of degree one.
+The inclusions imply continuity of both on this class, so their
+difference $\Delta_2$ attains a positive minimum there. Substituting
+this minimum for $10^{-700}$ in the slicing argument gives the same
+semiaxis dependence.
+
+\section{Section averaging}\label{sec:slicing}
+
+Set $m=n-2$. For a two-plane $P$, let $q_P$ be orthogonal projection onto
+$P^\perp$. The rectifiable coarea formula \cite[Theorem~2.93]{afp} gives,
+for a measurable countably $(m+1)$-rectifiable set $M$ of finite measure,
+\[
+ A_M(P):=\int_{P^\perp}\HH^1(M\cap(P+y))\,dy
+ =\int_M |\proj_P\nu_x|\,d\HH^{m+1}(x),
+\]
+where $\nu_x$ is either unit normal to the approximate tangent plane.
+Indeed, on $\nu_x^\perp$ the restricted projection $L=q_P|_{\nu_x^\perp}$
+satisfies $LL^*=I-v\otimes v$ for $v=q_P\nu_x$. Thus its $m$-Jacobian is
+$\sqrt{1-|v|^2}=|\proj_P\nu_x|$. For each $P$, almost every fiber is
+measurable, countably $1$-rectifiable, and of finite length.
+The coarea formula applies in the completed Hausdorff measure. In particular,
+a null remainder has null intersections for almost every offset, while the
+full fiber may still be used to meet lines.
+
+Let $P$ have the rotation-invariant probability law on $G(n,2)$. The
+integrated fiber length $A_M(P)$ is continuous in $P$, since
+\[
+ |A_M(P)-A_M(P')|\leq\HH^{m+1}(M)\|\proj_P-\proj_{P'}\|.
+\]
+Choose the normal measurably from rectifiable charts and integrate to obtain
+\[
+ \E_P A_M(P)=\lambda_n\HH^{m+1}(M),\qquad
+ \lambda_n=\E_P|\proj_P\nu|\in(0,1]
+\]
+for any fixed unit vector $\nu$. In dimension two the formula uses the
+unique plane and a single offset of mass one, so $\lambda_2=1$.
+
+Apply this identity to a finite-area barrier $B$ and to $\partial K$.
+The boundary is covered by Lipschitz charts and has finite measure.
+For an offset $y$ in the interior of $q_PK$, the plane $P+y$ meets
+$K$ at an interior point. The relative boundary of $K\cap(P+y)$ is exactly
+$\partial K\cap(P+y)$. Its barrier is the full slice $B\cap(P+y)$.
+The boundary of $q_PK$ has zero offset measure. Outside $q_PK$ only the
+nonnegative barrier length contributes. Hence the sectionwise lower
+estimate in Theorem~\ref{thm:planar} gives a lower bound after integration in $y$.
+
+Center the John ellipsoid $E$ at zero so that $E\subset K\subset nE$.
+Let $H$ be the span of the shortest two axes and write
+$j(P)=|\det(\proj_H|_P)|$. The larger singular value of this projection
+is at most one, so $|\proj_H v|\geq j(P)|v|$ for $v\in P$.
+Consequently every section parallel to $P$ has diameter at most
+$2n a_{n-1}/j(P)$ when $j(P)>0$.
+
+Put $E'=q_PE$ and let $t$ be the gauge of $y$ in $E'$. For $t<1$ the
+section of $E$ is a translate of $\sqrt{1-t^2}(E\cap P)$. To see this,
+minimize the quadratic form defining $E$ over $P+y$. The minimizing
+point is orthogonal to $P$ in that form, and the minimum value is $t^2$.
+The central section contains a disk of radius $a_n$. Thus the width of
+$K\cap(P+y)$ is at least $2a_n\sqrt{1-t^2}$. Projecting $E\cap H^\perp$
+onto $P^\perp$ and using equality of complementary orthogonal minors also gives
+\[
+ \vol_m(E')\geq\kappa_m\left(\prod_{i=1}^m a_i\right)j(P).
+\]
+For $m=0$ use $t=0$ and $j(P)=1$.
+
+The integral of $1-t^2$ over $E'$ is $(2/n)\vol_m(E')$, as follows by
+dilating its gauge balls. The planar estimate on these offsets now gives
+\[
+ A_B(P)-\tfrac12 A_{\partial K}(P)
+ \geq\frac{10^{-700}\kappa_m}{2n^2}F(a)j(P)^2.
+\]
+For $j(P)=0$ use the nonnegative Jones deficit of each regular slice.
+By Cauchy--Binet the squared coordinate minors of an orthonormal two-frame
+sum to one. Rotational symmetry then gives $\E_Pj(P)^2=1/\binom n2$.
+Average the preceding inequality and use $\lambda_n\leq1$ to obtain the
+lower bound of Theorem~\ref{thm:main}. Taking the infimum over finite-area
+barriers suffices because $\partial K$ is a finite-area competitor.
+
+\section{Cones with prescribed axes}\label{sec:cones}
+
+Consider the cone $C=\{(x,z):z\geq0,\ |x|+z\leq1\}$ in
+$\R^{n-1}\times\R$. An axial ellipsoid with horizontal radius $r$,
+vertical radius $h$, and center $(0,d)$ is contained in $C$ if and only if
+$d\geq h$ and $d+\sqrt{r^2+h^2}\leq1$. These inequalities follow from
+the base hyperplane and the supporting planes $x\cdot u+z=1$ for unit $u$.
+Uniqueness of the John ellipsoid and the horizontal orthogonal symmetries
+make it axial. Its maximum semiaxis product has $d=h$,
+$r^2=1-2h$, and $h$ maximizing $h(1-2h)^{(n-1)/2}$ on $[0,1/2]$.
+Differentiating gives
+\[
+ h=\frac{1}{n+1},\qquad r=\sqrt{\frac{n-1}{n+1}}.
+\]
+
+There is also a direct comparison with a tilted ellipsoid. Write its
+points as $(p+Au,d+h\langle w,u\rangle)$ for $|u|\leq1$ and $|w|=1$.
+The bottom and top give $h\leq d$ and $d+h\leq1$. Testing
+$u=bw\pm av$ for unit $v\perp w$, $a,b\geq0$, $a^2+b^2=1$, gives
+$a|Av|+hb\leq1-d$. Maximizing in $(a,b)$ gives
+$|Av|\leq\sqrt{(1-d)^2-h^2}$. Each horizontal section lies in a ball
+of the same radius as the corresponding section of the fitting axial
+ellipsoid with radii $\sqrt{(1-d)^2-h^2}$ and $h$. Integrating section
+volumes reduces maximality to the axial computation.
+
+Stretch each horizontal coordinate by $L_i=a_i/r$ and the vertical
+coordinate by $H_0=a_n/h$. Affine equivariance of the John ellipsoid
+gives the prescribed semiaxes. The roof is the graph of
+$f(x)=H_0(1-|\operatorname{diag}(L_i^{-1})x|)$ on the ellipsoidal base.
+A line in the base hyperplane meeting the base meets the rim. A line
+parallel to the base at positive height meets the roof at an endpoint
+of its chord. A transverse line meeting the cone has an endpoint of
+its chord on the roof, with base tangencies on the rim. Thus the roof
+is an all-line barrier.
+
+Put $k=n-1$, $A_0=\kappa_k\prod_{i=1}^k L_i$, $q=r/h$, and
+$s=H_0/L_k=q a_n/a_{n-1}$. The roof map has Lipschitz constant at most
+$\sqrt{1+s^2}\leq1+s^2$. Its area $W$ is at most $(1+s^2)^kA_0$.
+The open base has area $A_0$ and is disjoint from the roof, so
+$S(K)\geq A_0+W$ and
+\[
+ \Delta_n(K)\leq\frac{A_0}{2}\bigl((1+s^2)^k-1\bigr).
+\]
+Factoring the difference of powers and using $s\leq q$ gives
+\[
+ C_n=\frac{\kappa_k}{2r^k}\,k(1+q^2)^kq^2.
+\]
+The graph-area formula yields the smaller admissible coefficient
+$\kappa_k r^{2-k}/(4h^2)$ using the pointwise inequality
+\[
+ \sqrt{1+|\nabla f|^2}-1\leq \tfrac12 |\nabla f|^2.
+\]
+
+Finally, the boxes with half-lengths $a_i/\sqrt n$ and $na_i$
+give an inner and outer bound for $K$ in John coordinates. By monotonicity
+of convex surface area and the box formula, $S(K)$ is comparable to
+$\prod_{i<n}a_i$ with dimension-only constants. Dividing the two bounds
+by surface area yields the stated relative order.
+
+\appendix
+\section{An explicit normalized planar gap}\label{sec:normalized}
+
+Let $K$ be compact and convex with $\mathbb D\subseteq K\subseteq 2\mathbb D$.
+We use the exterior-length
+and facing-pair estimates \cite[Lemmas~2.1 and 2.2, Corollary~2.5]{kp},
+with $p=\per(K)/2$. By the finite-face
+approximation of Appendix~\ref{sec:finite}, it suffices to work with
+finite segment barriers, splitting segments to remove overlaps of
+positive length. Put $t=10^{-20}$, $\tau=t^2$, $\rho=t^3$,
+$\beta=t^{10}$, and $\zeta=t^{12}$.
+
+\paragraph{Localized support contacts.}
+Partition the normal circle into arcs of length between $\tau/2$ and
+$\tau$. Subdivide each into $M=\lceil100/\rho\rceil$ arcs of equal length.
+Choose a support point at each subdivision endpoint in cyclic boundary
+order, using a consistent endpoint on a supporting segment. The
+boundary lengths between successive points sum to at most
+$\per(K)\leq4\pi$. In each large arc, some subarc therefore has
+boundary length at most $4\pi/M<\rho/7$. Choose the middle normal $u$
+of that subarc and a support point $x$ between its endpoints $x_+,x_-$.
+Write the endpoint normals as $u\cos\alpha\pm v\sin\alpha$, with
+$v\perp u$ unit and $\alpha\geq\tau\rho/500$. If $y\in K$ has support
+depth $d=h_K(u)-u\cdot y$, the endpoint support inequalities give
+$|v\cdot(y-x)|\leq\rho/7+d\cot\alpha$. For $d\leq2\beta$ this implies
+$|y-x|<\rho$.
+
+Let $Q$ be the convex hull of the selected contacts. Every unit normal
+is within $2\tau$ of a selected normal, so the diameter bound gives
+$0\leq h_K-h_Q\leq8\tau$. In particular
+$0.99\mathbb D\subset Q\subset K\subset Q+8\tau\mathbb D$.
+
+\paragraph{The triangle case.}
+Take a maximum-area triangle $T$ of selected contacts. By convexity of
+the absolute determinant in each vertex, this also maximizes area among
+triangles in $Q$. The equilateral triangle inscribed in $0.99\mathbb D$
+has area greater than one. The affine map from the unit equilateral
+triangle to $T$ has determinant of absolute value greater than two and
+largest singular value at most eight. For the latter bound, the edge
+matrix of $T$ has Frobenius norm at most $4\sqrt2$ and the unit
+equilateral edge matrix has least singular value $1/\sqrt2$.
+The smaller singular value of the affine map is at least $1/4$.
+By Izumi's gap $5\cdot10^{-13}$ and \eqref{eq:transport},
+$\Delta_2(T)>10^{-15}$. If every selected contact is in
+$T+t\mathbb D$, then $T\subset K\subset T+(t+8\tau)\mathbb D$.
+Barrier monotonicity and the planar parallel-body perimeter formula give
+$\Delta_2(K)\geq\Delta_2(T)-\pi(t+8\tau)>10^{-700}$.
+
+\paragraph{Four separated contacts.}
+Otherwise some selected contact $z$ lies at distance greater than $t$
+from $T$. Its barycentric coordinates have absolute value at most one
+by maximality of $T$. Exactly one is negative, say $-\nu$, and the
+other two are each at least $\nu$. Writing $z=(1+\nu)y-\nu x$, with
+$y$ on the opposite edge, gives $\nu>t/4$ because $\diam(K)\leq4$.
+The vertices of $T$ and $z$ give four contacts $x_i$ with all triple
+areas at least $t/4$, pair distances at least $t/8$, and sines of
+angles between any two lines from the same contact at least $t/32$.
+Put $R_i=x_i+2\rho\mathbb D$ and $\lambda=t/100$.
+The unoriented directions at each contact are separated by more than
+$2\lambda$.
+
+Let $K_\zeta$ be the set of points from which $K$ cannot be contained in
+the interior of a wedge of opening $\pi-\zeta$. It lies within
+$4\tan(\zeta/2)\leq4\zeta$ of $K$. Indeed, from a point at distance $d$
+from $K$ the nearest-point direction gives depth at least $d$ and
+transverse displacement at most four, so a wedge of opening
+$2\arctan(4/d)$ contains $K$. A point of $K_\zeta$ in the strip of
+support depths $[0,\beta]$ for the normal at $x_i$ is in $R_i$.
+Its nearest point in $K$ has support depth at most $\beta+4\zeta<2\beta$
+and the localized contact bound applies.
+
+All lines in each strip meet $K$. Projecting the barrier onto the strip
+normals shows that either its length outside $K_\zeta$ is at least
+$\beta/2$, or each $R_i$ contains length at least $\beta/2$.
+In the first case exterior waste gives a deficit at least
+\[
+ \frac{\beta}{2}\bigl(1-\cos(\zeta/2)\bigr)
+ \geq \frac{\beta\zeta^2}{32}=\frac{t^{34}}{32}>t^{35}.
+\]
+Here $1-\cos(\zeta/2)=2\sin^2(\zeta/4)\geq\zeta^2/16$.
+The exterior region is open, so exterior segment lengths can be
+approximated from below by finite unions of closed subsegments.
+
+In the other case put $\eta=\beta/8$ and $\gamma=\lambda/2$.
+Call $(i,j)$ bad if the length in $R_i$ making angle greater than
+$\lambda$ with the line $x_ix_j$ is at most $\eta$. At a fixed $i$ the
+narrow directional cones toward distinct $j$ are disjoint.
+Two bad incidences would force the total length in $R_i$ to be at most
+$2\eta<\beta/2$. Thus at most four unordered pairs have a bad incidence
+and a pair with neither incidence bad exists. Rotate that pair to the
+horizontal. Intersect the original segments with its two disks and take
+the pieces making angle greater than $\lambda$ with the horizontal.
+Each family has length greater than $\eta$. At inclinations
+$\pm(\lambda-\gamma)$ the gap between the disk projections is at least
+\[
+ (t/8)\sin(t/200)-4\rho\geq t^2/4000>\eta\sin\gamma.
+\]
+Both disks fit in a disk of diameter less than five centered at
+the midpoint. The facing-pair estimate gives a deficit at least
+$(\eta\sin\gamma)^2/10\geq t^{22}/(10\cdot3200^2)>t^{35}$.
+Taking the infimum proves the normalized gap $t^{35}=10^{-700}$.
+
+\section{Finite rectangular barriers}\label{sec:finite}
+
+Let $k=n-1$. For every finite-area rectifiable barrier of a compact
+target and every $\epsilon>0$, a finite union of closed rectangular
+$k$-faces blocks the same target with summed face area at most
+$\HH^k(B)+\epsilon$. In particular the infimum of summed rectangular
+areas equals $b_n(K)$.
+
+To prove this, use the $C^1$ characterization of countable rectifiability
+\cite[Section~5.1]{mattila}. Up to a null set, cover $B$ by graph patches
+with slopes at most $\eta$ in orthogonal coordinates. Assign points of
+a Borel core to the first patch containing them. Each graph projection
+is a homeomorphism onto its parameter domain. The projected
+sets have total $k$-measure at most $\HH^k(B)$ because the projections
+are contractions and the pieces are disjoint. For each projected set,
+cover it by closed cubes of total volume within a summable tolerance
+of its volume. For a cube of side $s$, enlarge its base by $1+\eta$
+about its center and give the covering prism half-height
+$(1+\sqrt k)\eta s$ about the height of any patch point over the cube.
+The associated graph points lie in the open prism.
+
+The top and vertical faces block every line through the prism.
+A line with positive vertical component exits on a retained face
+in the upward direction. A horizontal line exits at a side.
+The summed area is
+\[
+ s^k\bigl((1+\eta)^k+
+        4k(1+\sqrt k)\eta(1+\eta)^{k-1}\bigr).
+\]
+Cover the null remainder by open cubes in the ambient space with
+arbitrarily small summed $k$th powers of side lengths. Their full
+boundaries block the corresponding cubes. The set of $(x,u)$ for
+which $x+\R u$ meets one of the open prisms or cubes is open in
+$K\times S^{n-1}$. These sets cover this compact space, so a finite
+subcover suffices. Choose $\eta$ and then the cover tolerances so that
+the total overshoot is below $\epsilon$. The reverse infimum
+inequality follows from rectifiability and subadditivity for finite
+unions of faces.
+
+This reduction gives a flat-face proof of the section averaging in
+Section~\ref{sec:slicing}. Approximate $K$ from within by a polytope
+$P_\delta$ with $(1-\delta)K\subset P_\delta\subset K$, taking the
+convex hull of a sufficiently fine net of points of $K$. Use its
+facets and a finite rectangular competitor for $K$. On a face the
+section formula is Fubini in orthogonal coordinates on the supporting
+hyperplane, with the same factor $|\proj_P\nu|$. A deficient projection
+has null image and zero factor. For almost every direction and offset
+the polytope facet sections give its sectional boundary and overlap
+only in points. On the competitor side the summed length bounds the
+length of the union. Replace $E$ by $(1-\delta)E$ for the width and
+offset-volume estimates and keep $nE$ for the diameter estimate.
+The section argument then gives the lower bound
+\[
+ \tfrac12(1-\delta)^{n-1}S(K)+c_n(1-\delta)^n F(a)
+\]
+for the summed competitor area. Letting $\delta$ and the excess cost
+tend to zero gives Theorem~\ref{thm:main}.
+
+\begin{thebibliography}{99}
+\bibitem{afp}
+L. Ambrosio, N. Fusco, and D. Pallara,
+\emph{Functions of Bounded Variation and Free Discontinuity Problems},
+Oxford University Press, 2000.
+\bibitem{john}
+F. John, Extremum problems with inequalities as subsidiary conditions,
+in \emph{Studies and Essays Presented to R. Courant on His 60th Birthday},
+Interscience, 1948, pp. 187--204.
+\bibitem{jones}
+R. E. D. Jones, Opaque sets of degree $\alpha$,
+\emph{Amer. Math. Monthly} \textbf{71} (1964), 535--537.
+\bibitem{kmop}
+A. Kawamura, S. Moriyama, Y. Otachi, and J. Pach,
+A lower bound on opaque sets,
+\emph{Comput. Geom.} \textbf{80} (2019), 13--22.
+\href{https://arxiv.org/abs/1403.3894}{arXiv:1403.3894}.
+\bibitem{izumi}
+T. Izumi, Improving lower bound on opaque set for equilateral triangle,
+\emph{Discrete Appl. Math.} \textbf{213} (2016), 130--138.
+\href{https://arxiv.org/abs/1509.03846}{arXiv:1509.03846}.
+\bibitem{kiderlen}
+M. Kiderlen, Stability for barriers of $n$-dimensional convex bodies
+with surface area close to Jones' bound,
+\href{https://arxiv.org/abs/2605.13449v4}{arXiv:2605.13449v4}, 2026.
+\bibitem{kp}
+M. Kiderlen and F. Pausinger,
+Explicit lower bounds for opaque sets of unit square and unit disc,
+\emph{Acta Math. Hungar.} \textbf{178} (2026), 289--303.
+\href{https://doi.org/10.1007/s10474-026-01606-x}{doi:10.1007/s10474-026-01606-x}.
+\bibitem{mattila}
+P. Mattila, \emph{Rectifiability: A Survey},
+\href{https://arxiv.org/abs/2112.00540v3}{arXiv:2112.00540v3}.
+\bibitem{steinerberger}
+S. Steinerberger, A stability version of the Jones opaque set inequality,
+\href{https://arxiv.org/abs/2501.01004}{arXiv:2501.01004}, 2025.
+\end{thebibliography}
+\end{document}

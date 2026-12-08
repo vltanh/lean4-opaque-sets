@@ -1,5 +1,7 @@
 module
 
+/- Adapted from Toru Tanaka's planar-opaque-set-bounds, commit e8b63244eae652bdfc34d297c5c00a1f73c2118e (MIT). See LICENSE in this directory. -/
+
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic

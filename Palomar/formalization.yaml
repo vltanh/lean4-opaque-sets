@@ -1,0 +1,186 @@
+version: v0.4
+
+project:
+  name: A sharp shape-dependent Jones bound for opaque barriers
+  description: >-
+    A lower bound for the unrestricted rectifiable opaque-barrier infimum of
+    a full-dimensional compact convex body, in terms of its John semiaxes.
+    The lower estimate comes from a planar minimum-width inequality and
+    averaging over two-dimensional sections. An affine cone reaches the same
+    order for every prescribed positive ordered list of semiaxes.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers: [The-Anh Vu-Le]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.MG]
+  msc2020: ["52A38", "28A75", "52A40"]
+
+sources:
+  - title: A sharp shape-dependent Jones bound for opaque barriers
+    authors: [The-Anh Vu-Le]
+    type: original-proof
+    relationship: other
+    location: docs/paper/main.pdf
+  - title: Stability for barriers of n-dimensional convex bodies with surface area close to Jones' bound
+    authors: [Markus Kiderlen]
+    type: preprint
+    relationship: background
+    location: https://arxiv.org/abs/2605.13449v4
+    note: Formulates the fixed-body gap question for measurable countably rectifiable barriers.
+  - title: A lower bound on opaque sets
+    authors: [Akitoshi Kawamura, Sonoko Moriyama, Yota Otachi, János Pach]
+    type: article
+    relationship: background
+    location: https://arxiv.org/abs/1403.3894
+    note: The planar projection and facing-pair method for nontriangular convex bodies.
+  - title: Improving lower bound on opaque set for equilateral triangle
+    authors: [Taisuke Izumi]
+    type: article
+    relationship: background
+    location: https://arxiv.org/abs/1509.03846
+    note: The published equilateral input to the manuscript's near-triangle argument.
+  - title: Explicit lower bounds for opaque sets of unit square and unit disc
+    authors: [Markus Kiderlen, Florian Pausinger]
+    type: article
+    relationship: background
+    location: https://doi.org/10.1007/s10474-026-01606-x
+    note: Quantitative exterior-waste and facing-pair estimates for planar segment barriers.
+
+related_formalizations:
+  - id: https://github.com/truth-mines/planar-opaque-set-bounds/tree/e8b63244eae652bdfc34d297c5c00a1f73c2118e
+    relationship: builds-on
+    note: MIT-licensed Lean proof of the equilateral bound and supporting angular projection estimates.
+
+status:
+  scope: >-
+    The comparison statements cover the sharp-order lower and upper bounds,
+    the normalized planar estimate, the width inequality, the strict fixed-body
+    gap, and the finite rectangular infimum. Separate statements cover geometric
+    lemmas and conditional slicing reductions. The ball and ellipsoid numerical
+    refinements are manuscript mathematics. The Challenge elaborates and the
+    proof library has unresolved Lean build errors.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: [OpenAI GPT-6 Astra Pro]
+      framework: ChatGPT
+      tool_setup: Mathematical proof drafting and Lean source development.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+    - method: agent
+      models: [OpenAI GPT-6]
+      framework: Codex
+      tool_setup: Formalize-math-paper skill, Lean and Mathlib, Palomar local checks, and Tectonic.
+      cost:
+        wall_time: not tracked
+        spend_usd: not tracked
+  spend_usd: not tracked
+  notes: See docs/CREDITS.md for the development and upstream attribution.
+
+fidelity:
+  divergences: >-
+    The quantitative lower-bound scripts use finite rectangular competitors
+    and flat coarea, as in the manuscript's finite-face appendix. They use
+    Tanaka's equilateral estimate where the manuscript uses Izumi's.
+    The cone uses the graph Lipschitz coefficient. The relative-order
+    interpretation and the disk-based refinements are stated in prose.
+
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    Source-level comparison of the Challenge and Solution signatures and
+    build verification of the Challenge. The Solution awaits a complete
+    Lean build, axiom audit, and Comparator run.
+
+alignment:
+  namespace: OpaqueSets.Palomar
+  statements:
+    - source: The planar estimate, affine line-space transport
+      lean: OpaqueSets.Palomar.affine_incidence_excess
+      module: Palomar.Challenge
+      status: unverified
+    - source: Cones with prescribed axes, opacity of the roof
+      lean: OpaqueSets.Palomar.lateral_surface_blocks
+      module: Palomar.Challenge
+      status: unverified
+    - source: Cones with prescribed axes, axial optimization
+      lean: OpaqueSets.Palomar.optimal_axial_ellipsoid
+      module: Palomar.Challenge
+      status: unverified
+    - source: Section averaging, invariant frames and minor moment
+      lean: OpaqueSets.Palomar.coordinate_minor_moment
+      module: Palomar.Challenge
+      status: unverified
+    - source: Finite rectangular barriers, compactness of the line cover
+      lean: OpaqueSets.Palomar.finite_line_cover
+      module: Palomar.Challenge
+      status: unverified
+    - source: Section averaging, homothetic ellipsoid sections
+      lean: OpaqueSets.Palomar.ellipsoid_section
+      module: Palomar.Challenge
+      status: unverified
+    - source: Introduction and section averaging, boundary rectifiability
+      lean: OpaqueSets.Palomar.convex_boundary
+      module: Palomar.Challenge
+      status: unverified
+    - source: Section averaging, strict planar deficit and coarea
+      lean: OpaqueSets.Palomar.conditional_fixed_body_gap
+      module: Palomar.Challenge
+      status: unverified
+    - source: Section averaging, quantitative implication from slice data
+      lean: OpaqueSets.Palomar.conditional_sharp_lower
+      module: Palomar.Challenge
+      status: unverified
+    - source: Finite rectangular barriers, approximation within a cost ceiling
+      lean: OpaqueSets.Palomar.finite_rectangular_approximation
+      module: Palomar.Challenge
+      status: unverified
+    - source: Finite rectangular barriers, infimum equality
+      lean: OpaqueSets.Palomar.finite_rectangle_infimum
+      module: Palomar.Challenge
+      status: unverified
+    - source: Tanaka, unit equilateral lower bound in the Hausdorff barrier class
+      lean: OpaqueSets.Palomar.unit_equilateral_bound
+      module: Palomar.Challenge
+      status: unverified
+    - source: Section averaging, lower bound from the planar width estimate
+      lean: OpaqueSets.Palomar.sharp_lower_from_planar_width
+      module: Palomar.Challenge
+      status: unverified
+    - source: The planar estimate, strict planar gap
+      lean: OpaqueSets.Palomar.planar_gap
+      module: Palomar.Challenge
+      status: unverified
+    - source: Introduction, fixed-body consequence of the lower bound
+      lean: OpaqueSets.Palomar.fixed_body_gap
+      module: Palomar.Challenge
+      status: unverified
+    - source: An explicit normalized planar gap
+      lean: OpaqueSets.Palomar.normalized_planar_gap
+      module: Palomar.Challenge
+      status: unverified
+    - source: The planar estimate
+      lean: OpaqueSets.Palomar.planar_width_bound
+      module: Palomar.Challenge
+      status: unverified
+    - source: Theorem 1, sharp-order lower bound
+      lean: OpaqueSets.Palomar.sharp_jones_lower
+      module: Palomar.Challenge
+      status: unverified
+    - source: Theorem 1, sharp-order lower and upper bounds
+      lean: OpaqueSets.Palomar.matching_jones_bounds
+      module: Palomar.Challenge
+      status: unverified
+    - source: Theorem 1, prescribed-axis cone upper bound
+      lean: OpaqueSets.Palomar.matching_cone
+      module: Palomar.Challenge
+      status: unverified
+
+acknowledgements: Lean 4, Mathlib, and Toru Tanaka's planar opaque-set formalization.
