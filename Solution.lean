@@ -18,6 +18,7 @@ public import OpaqueSets.HaarLower
 public import OpaqueSets.CoareaImmersion
 public import OpaqueSets.CoareaSingular
 public import OpaqueSets.CoareaTransverse
+public import OpaqueSets.CoareaNormal
 public import OpaqueSets.FiniteLineCover
 public import OpaqueSets.InnerPolytopes
 public import OpaqueSets.PrismBarrier

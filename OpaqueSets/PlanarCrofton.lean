@@ -375,4 +375,167 @@ theorem crofton_finite_union_ncard {ι : Type*} (s : Finset ι) (a b : ι → Sp
   filter_upwards [segmentLineHits_ae_eq_ncard s a b hd θ] with t ht
   exact ht.2.symm
 
+private abbrev SegmentPair := Space 2 × Space 2
+
+private def piece (A : SegmentPair) : Set (Space 2) := segment ℝ A.1 A.2
+
+private def reduced (s : Finset SegmentPair) : Prop :=
+  (s : Set SegmentPair).Pairwise (fun A B => (piece A ∩ piece B).Subsingleton)
+
+/-- Clip a segment against another segment. The two retained parameter
+intervals are closed; all boundary points of either original piece survive. -/
+private theorem clip_piece (A B : SegmentPair) :
+    ∃ T : Finset SegmentPair, reduced T ∧
+      (∀ C ∈ T, piece C ⊆ piece B ∧ (piece C ∩ piece A).Subsingleton) ∧
+      piece B ⊆ piece A ∪ ⋃ C ∈ T, piece C := by
+  classical
+  by_cases hold : (piece B ∩ piece A).Subsingleton
+  · refine ⟨{B}, by simp [reduced],?_,?_⟩
+    · simpa using (show piece B ⊆ piece B ∧ (piece B ∩ piece A).Subsingleton from ⟨Subset.rfl,hold⟩)
+    · simpa using (subset_union_right : piece B ⊆ piece A ∪ piece B)
+  let f : ℝ →ᵃ[ℝ] Space 2 := AffineMap.lineMap B.1 B.2
+  have hB : piece B = f '' Icc 0 1 := segment_eq_image_lineMap ℝ B.1 B.2
+  have hinj : Function.Injective f := by
+    apply AffineMap.lineMap_injective ℝ
+    intro hab
+    apply hold
+    apply (subsingleton_singleton (a := B.1)).anti
+    apply Subset.trans inter_subset_left
+    simp [piece,hab]
+  let V := Icc (0:ℝ) 1 ∩ f ⁻¹' piece A
+  have hV : IsCompact V := isCompact_Icc.inter_right
+    ((segment_compact A.1 A.2).isClosed.preimage AffineMap.lineMap_continuous)
+  have hVC : Convex ℝ V := (convex_Icc ..).inter ((convex_segment A.1 A.2).affine_preimage f)
+  have hn : V.Nonempty := by
+    by_contra he
+    apply hold
+    rintro x ⟨hx,hxa⟩
+    rw [hB] at hx
+    obtain ⟨t,ht,rfl⟩ := hx
+    exact (he ⟨t,ht,hxa⟩).elim
+  obtain ⟨u,hu,hmin⟩ := hV.exists_isMinOn hn (continuous_id.continuousOn : ContinuousOn id V)
+  obtain ⟨v,hv,hmax⟩ := hV.exists_isMaxOn hn (continuous_id.continuousOn : ContinuousOn id V)
+  have hlow (t : ℝ) (ht : t ∈ V) : u ≤ t := isMinOn_iff.mp hmin t ht
+  have hhigh (t : ℝ) (ht : t ∈ V) : t ≤ v := isMaxOn_iff.mp hmax t ht
+  have huv := hlow v hv
+  have hmid : Icc u v ⊆ V := by
+    simpa only [segment_eq_uIcc,uIcc_of_le huv] using hVC.segment_subset hu hv
+  let L : SegmentPair := (f 0,f u)
+  let R : SegmentPair := (f v,f 1)
+  have himg (j k : ℝ) (hjk : j ≤ k) : piece (f j,f k) = f '' Icc j k := by
+    rw [← uIcc_of_le hjk, ← segment_eq_uIcc]
+    exact (f.image_segment j k).symm
+  have hl : piece L = f '' Icc 0 u := himg 0 u hu.1.1
+  have hr : piece R = f '' Icc v 1 := himg v 1 hv.1.2
+  have hLR : (piece L ∩ piece R).Subsingleton := by
+    apply subsingleton_of_subset_singleton (a := f u)
+    rintro _ ⟨hx,hy⟩
+    rw [hl] at hx
+    rw [hr] at hy
+    obtain ⟨w,hw,rfl⟩ := hx
+    obtain ⟨z,hz,he⟩ := hy
+    have hzw := hinj he
+    have hwu : w = u := by linarith [hz.1, hw.2]
+    simp [hwu]
+  have hLA : (piece L ∩ piece A).Subsingleton := by
+    apply subsingleton_of_subset_singleton (a := f u)
+    rintro _ ⟨hx,ha⟩
+    rw [hl] at hx
+    obtain ⟨w,hw,rfl⟩ := hx
+    have hwV : w ∈ V := ⟨⟨hw.1,hw.2.trans hu.1.2⟩,ha⟩
+    simp [le_antisymm hw.2 (hlow w hwV)]
+  have hRA : (piece R ∩ piece A).Subsingleton := by
+    apply subsingleton_of_subset_singleton (a := f v)
+    rintro _ ⟨hx,ha⟩
+    rw [hr] at hx
+    obtain ⟨w,hw,rfl⟩ := hx
+    have hwV : w ∈ V := ⟨⟨hv.1.1.trans hw.1,hw.2⟩,ha⟩
+    simp [le_antisymm (hhigh w hwV) hw.1]
+  refine ⟨{L,R},?_,?_,?_⟩
+  · intro X hX Y hY hne
+    simp only [Finset.mem_coe,Finset.mem_insert,Finset.mem_singleton] at hX hY
+    rcases hX with rfl|rfl <;> rcases hY with rfl|rfl <;>
+      first | exact (hne rfl).elim | exact hLR | simpa [inter_comm] using hLR
+  · intro X hX
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hX
+    rcases hX with rfl|rfl
+    · exact ⟨hl.le.trans ((Set.image_mono (Icc_subset_Icc le_rfl hu.1.2)).trans hB.ge),hLA⟩
+    · exact ⟨hr.le.trans ((Set.image_mono (Icc_subset_Icc hv.1.1 le_rfl)).trans hB.ge),hRA⟩
+  · rw [hB]
+    rintro _ ⟨w,hw,rfl⟩
+    by_cases hwu : w ≤ u
+    · exact Or.inr (mem_iUnion₂.mpr ⟨L,by simp,hl.ge ⟨w,⟨hw.1,hwu⟩,rfl⟩⟩)
+    by_cases hvw : v ≤ w
+    · exact Or.inr (mem_iUnion₂.mpr ⟨R,by simp,hr.ge ⟨w,⟨hvw,hw.2⟩,rfl⟩⟩)
+    · exact Or.inl (hmid ⟨le_of_not_ge hwu,le_of_not_ge hvw⟩).2
+
+private theorem reduce_pieces (s : Finset SegmentPair) :
+    ∃ u : Finset SegmentPair, reduced u ∧ (⋃ A ∈ s, piece A) = ⋃ A ∈ u, piece A := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact ⟨∅,by simp [reduced],rfl⟩
+  | @insert A s ha ih =>
+    obtain ⟨u,hu,he⟩ := ih
+    choose T good sub cov using clip_piece A
+    let v := u.biUnion T
+    have hv (C : SegmentPair) : C ∈ v ↔ ∃ B ∈ u, C ∈ T B := Finset.mem_biUnion
+    have hcross (C : SegmentPair) (hC : C ∈ v) : (piece C ∩ piece A).Subsingleton := by
+      obtain ⟨B,_,hc⟩ := (hv C).mp hC
+      exact (sub B C hc).2
+    refine ⟨insert A v,?_,?_⟩
+    · intro C hC D hD hne
+      rcases Finset.mem_insert.mp hC with rfl|hC
+      · rcases Finset.mem_insert.mp hD with rfl|hD
+        · exact (hne rfl).elim
+        · simpa only [inter_comm] using hcross D hD
+      rcases Finset.mem_insert.mp hD with rfl|hD
+      · exact hcross C hC
+      obtain ⟨P,hP,hCP⟩ := (hv C).mp hC
+      obtain ⟨Q,hQ,hDQ⟩ := (hv D).mp hD
+      by_cases hpq : P = Q
+      · subst Q
+        exact good P hCP hDQ hne
+      · exact (hu hP hQ hpq).anti (inter_subset_inter (sub P C hCP).1 (sub Q D hDQ).1)
+    · simp only [Finset.set_biUnion_insert, he]
+      ext x
+      constructor
+      · rintro (hx|hx)
+        · exact Or.inl hx
+        obtain ⟨P,hP,hxP⟩ := mem_iUnion₂.mp hx
+        rcases cov P hxP with hA|hT
+        · exact Or.inl hA
+        obtain ⟨C,hC,hxC⟩ := mem_iUnion₂.mp hT
+        exact Or.inr (mem_iUnion₂.mpr ⟨C,(hv C).mpr ⟨P,hP,hC⟩,hxC⟩)
+      · rintro (hx|hx)
+        · exact Or.inl hx
+        obtain ⟨C,hC,hxC⟩ := mem_iUnion₂.mp hx
+        obtain ⟨P,hP,hCP⟩ := (hv C).mp hC
+        exact Or.inr (mem_iUnion₂.mpr ⟨P,hP,(sub P C hCP).1 hxC⟩)
+
+/-- Cauchy–Crofton for any finite union of closed segments. Coincident or
+overlapping inputs need no geometric general-position assumptions. -/
+theorem crofton_finite_segments_unrestricted {ι : Type*} (s : Finset ι) (a b : ι → Space 2) :
+    (∫ θ in 0..π, ∫ t : ℝ,
+      ((lineSection θ t (⋃ i ∈ s, segment ℝ (a i) (b i))).ncard : ℝ)) =
+        2 * (hmeasure 1).real (⋃ i ∈ s, segment ℝ (a i) (b i)) := by
+  classical
+  let P (i : ι) : SegmentPair := (a i,b i)
+  obtain ⟨u,hu,he⟩ := reduce_pieces (s.image P)
+  have hU : (⋃ i ∈ s, segment ℝ (a i) (b i)) = ⋃ Q ∈ u, piece Q := by
+    rw [← he]
+    ext x
+    simp only [Set.mem_iUnion,Finset.mem_image]
+    constructor
+    · rintro ⟨i,hi,hx⟩
+      exact ⟨P i,⟨i,hi,rfl⟩,hx⟩
+    · rintro ⟨_,⟨i,hi,rfl⟩,hx⟩
+      exact ⟨i,hi,hx⟩
+  rw [hU]
+  apply crofton_finite_union_ncard u Prod.fst Prod.snd
+  intro i hi j hj hij
+  change hmeasure 1 (piece i ∩ piece j) = 0
+  rcases (hu hi hj hij).eq_empty_or_singleton with h|⟨x,h⟩
+  · simp [h]
+  · rw [h, ← segment_same (𝕜 := ℝ) x,hmeasure_segment,edist_self]
+
 end OpaqueSets
