@@ -17,14 +17,18 @@ open scoped ENNReal Topology BigOperators
 
 private theorem normalized_null_iff {m d : ℕ} (S : Set (Space d)) :
     hmeasure m S = 0 ↔ Measure.hausdorffMeasure (m : ℝ) S = 0 := by
-  simp [hmeasure, Measure.euclideanHausdorffMeasure_def, Measure.smul_apply,
-    ENNReal.smul_def, smul_eq_mul, Measure.addHaarScalarFactor_volume_hausdorffMeasure_ne_zero]
+  simp only [hmeasure, Measure.euclideanHausdorffMeasure_def, smul_apply,
+    Measure.nnreal_smul_coe_apply, mul_eq_zero, ENNReal.coe_eq_zero,
+    Measure.addHaarScalarFactor_volume_hausdorffMeasure_ne_zero, false_or]
 
 private theorem normalized_finite_iff {m d : ℕ} (S : Set (Space d)) :
     hmeasure m S ≠ ∞ ↔ Measure.hausdorffMeasure (m : ℝ) S ≠ ∞ := by
-  simp [hmeasure, Measure.euclideanHausdorffMeasure_def, Measure.smul_apply,
-    ENNReal.smul_def, smul_eq_mul, ENNReal.mul_eq_top,
-    Measure.addHaarScalarFactor_volume_hausdorffMeasure_ne_zero]
+  rw [hmeasure, Measure.euclideanHausdorffMeasure_def, Measure.coe_nnreal_smul_apply]
+  refine ⟨?_, fun h => ENNReal.mul_ne_top ENNReal.coe_ne_top h⟩
+  intro h htop
+  rw [htop, ENNReal.mul_top (ENNReal.coe_ne_zero.mpr
+    (Measure.addHaarScalarFactor_volume_hausdorffMeasure_ne_zero m))] at h
+  exact h rfl
 
 /-- At each prescribed scale, a countable cover can attain any cost strictly
 above the Hausdorff measure. Empty cover members cost zero. -/
@@ -41,8 +45,9 @@ private theorem smallCover {m d : ℕ} {S : Set (Space d)}
   apply lt_of_le_of_lt _ hsum
   apply tsum_le_tsum
   intro i
+  change ediam (U i) ^ (m + 1) ≤ ⨆ (_ : (U i).Nonempty), ediam (U i) ^ ((m + 1 : ℕ) : ℝ)
   by_cases hne : (U i).Nonempty
-  · simp [hne, ENNReal.rpow_natCast]
+  · simp only [iSup_pos hne, ENNReal.rpow_natCast, le_refl]
   · rw [Set.not_nonempty_iff_eq_empty.mp hne]
     simp
 
@@ -57,7 +62,13 @@ theorem eilenberg_fiber_majorant {m d : ℕ} (π : Space d → Space m)
         volume (closedBall (0 : Space m) 1) := by
   classical
   let r : ℕ → ℝ≥0∞ := fun j => (2⁻¹ : ℝ≥0∞)^j
-  have hr (j) : 0 < r j := by dsimp [r]; positivity
+  have hr (j) : 0 < r j := by
+    apply pos_iff_ne_zero.mpr
+    induction j with
+    | zero => simp [r]
+    | succ j ih =>
+      rw [show r (j + 1) = r j * (2 : ℝ≥0∞)⁻¹ from pow_succ _ _]
+      exact mul_ne_zero ih (ne_of_gt (ENNReal.inv_pos.mpr (by norm_num)))
   have hrt (j) : r j ≠ ∞ := by dsimp [r]; finiteness
   have hr0 : Tendsto r atTop (𝓝 0) :=
     ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one ENNReal.one_half_lt_one
@@ -98,7 +109,7 @@ theorem eilenberg_fiber_majorant {m d : ℕ} (π : Space d → Space m)
       _ = (∑' i, (a j i)^(m+1)) * V := by
         simp only [hvol, pow_succ, ← ENNReal.tsum_mul_right]
         exact tsum_congr (fun i => by ac_rfl)
-      _ ≤ _ := mul_le_mul_of_nonneg_right (hcost j).le (zero_le _)
+      _ ≤ _ := mul_le_mul_of_nonneg_right (hcost j).le bot_le
   have hlim : Tendsto (fun j => (M + r j) * V) atTop (𝓝 (M * V)) := by
     have hsum : Tendsto (fun j => M + r j) atTop (𝓝 M) := by
       simpa using hr0.const_add M
@@ -120,6 +131,7 @@ theorem eilenberg_fiber_majorant {m d : ℕ} (π : Space d → Space m)
   have cost (j) : (∑' i, ediam (T j i)^(1 : ℝ)) ≤ G j y := by
     apply tsum_le_tsum
     intro i
+    change ediam (T j i) ^ (1 : ℝ) ≤ term j i y
     rw [ENNReal.rpow_one]
     by_cases h : y ∈ Q j i
     · simpa [term, h] using (ediam_mono (show T j i ⊆ U j i from inter_subset_left))
@@ -145,7 +157,8 @@ theorem finite_fibers_of_lipschitz {m d : ℕ} (π : Space d → Space m)
   have ht := hint.trans_lt (ENNReal.mul_lt_top ((normalized_finite_iff S).mp hfin).lt_top
     measure_closedBall_lt_top)
   filter_upwards [ae_lt_top hm ht.ne] with y hy
-  exact (normalized_finite_iff _).mpr ((hle y).trans_lt hy).ne
+  apply (normalized_finite_iff _).mpr
+  simpa only [Nat.cast_one] using ((hle y).trans_lt hy).ne
 
 /-- Every Hausdorff-null remainder has null fiber length almost everywhere. -/
 theorem null_fibers_of_lipschitz {m d : ℕ} (π : Space d → Space m)
@@ -153,8 +166,10 @@ theorem null_fibers_of_lipschitz {m d : ℕ} (π : Space d → Space m)
     ∀ᵐ y ∂(volume : Measure (Space m)), hmeasure 1 (S ∩ π ⁻¹' {y}) = 0 := by
   obtain ⟨H, hm, hle, hint⟩ := eilenberg_fiber_majorant π hπ (hn.trans_ne ENNReal.zero_ne_top)
   rw [(normalized_null_iff S).mp hn, zero_mul] at hint
-  filter_upwards [(lintegral_eq_zero_iff hm).mp (le_antisymm hint (zero_le _))] with y hy
-  exact (normalized_null_iff _).mpr (le_antisymm ((hle y).trans_eq hy) (zero_le _))
+  filter_upwards [(lintegral_eq_zero_iff hm).mp (le_antisymm hint bot_le)] with y hy
+  change H y = 0 at hy
+  apply (normalized_null_iff _).mpr
+  simpa only [Nat.cast_one] using le_antisymm ((hle y).trans_eq hy) bot_le
 
 /-- Finite measure on almost every planar section, in the affine isometric
 coordinates used by the barrier theorem. -/

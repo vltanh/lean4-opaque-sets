@@ -17,8 +17,7 @@ noncomputable def lastUnit (k : ℕ) : Space (k+1) :=
   EuclideanSpace.single (Fin.last k) 1
 
 @[simp] theorem norm_lastUnit (k : ℕ) : ‖lastUnit k‖ = 1 := by
-  change ‖PiLp.single 2 (Fin.last k) (1:ℝ)‖ = 1
-  simp
+  simp [lastUnit]
 
 @[simp] theorem inner_lastUnit {k : ℕ} (v : Space (k+1)) :
     ⟪v,lastUnit k⟫_ℝ = v (Fin.last k) := by
@@ -108,9 +107,10 @@ theorem ellipsoid_of_long_spike {k : ℕ} {C : Set (Space (k+1))}
   let b := Real.sqrt (1-x)
   let c := (t-1)*x/2
   let w : Fin (k+1) → ℝ := Fin.snoc (fun _ => b) (1+c)
-  have hc0 : 0≤c := by
-    have : 0≤t-1 := by have : 0≤(k:ℝ) := by positivity; linarith
-    dsimp [c]; positivity
+  have ht1 : 1 < t := by linarith [Nat.cast_nonneg (α := ℝ) k]
+  have hc0 : 0 ≤ c := by
+    dsimp [c]
+    positivity
   have hb2 : b^2 = 1-x := Real.sq_sqrt (by linarith)
   have hw (i) : 0 < w i := by
     refine Fin.lastCases ?_ (fun j => ?_) i
@@ -150,15 +150,20 @@ theorem ellipsoid_of_long_spike {k : ℕ} {C : Set (Space (k+1))}
     simp only [w,Fin.snoc_castSucc,Fin.snoc_last,mul_pow,← Finset.mul_sum,hb2]
     dsimp only [z] at *
     linear_combination -(1-x)*hsum
-  have hbound := spike_support (show 1<t by have : 0≤(k:ℝ) := by positivity; linarith)
-    hx hx' hc hz hv2
+  have hbound := spike_support ht1 hx hx' hc hz hv2
   have hinner : ⟪v,D u⟫_ℝ ≤ ‖D v‖ := by
     change ⟪v,diagonalMap w u⟫_ℝ ≤ _
     rw [diagonal_inner]
-    exact (real_inner_le_norm _ _).trans (by simpa using mul_le_mul_of_nonneg_left hu' (norm_nonneg (D v)))
+    change ⟪D v, u⟫_ℝ ≤ ‖D v‖
+    calc
+      _ ≤ ‖D v‖ * ‖u‖ := real_inner_le_norm _ _
+      _ ≤ ‖D v‖ := mul_le_of_le_one_right (norm_nonneg _) hu'
   have hsup : ⟪v,c • lastUnit k+D u⟫_ℝ ≤ max 1 (t*z) := by
     rw [inner_add_right,real_inner_smul_right,inner_lastUnit]
-    exact (add_le_add_left hinner _).trans hbound
+    change c * z + ⟪v, D u⟫_ℝ ≤ _
+    calc
+      _ ≤ c * z + ‖D v‖ := add_le_add_right hinner _
+      _ ≤ _ := hbound
   have hcmp : f (c • lastUnit k+D u) ≤ max (f v) (f (t • lastUnit k)) := by
     simp only [hf',real_inner_self_eq_norm_sq,hv,one_pow,real_inner_smul_right,inner_lastUnit]
     simpa [mul_max_of_nonneg _ _ hn.le,z] using mul_le_mul_of_nonneg_left hsup hn.le

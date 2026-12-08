@@ -58,10 +58,13 @@ theorem continuous_normDet_euclidean {k n : ℕ} :
 private theorem cancel_local_factor (k : ℕ) {a b : ℝ≥0∞}
     (h : ∀ ε : ℝ≥0, 0 < ε → a ≤ ((1+ε : ℝ≥0) : ℝ≥0∞)^k * b) : a ≤ b := by
   have hc : Continuous (fun ε : ℝ≥0 => ((1+ε : ℝ≥0) : ℝ≥0∞)^k) :=
-    (ENNReal.continuous_coe.comp (continuous_const.add continuous_id)).pow _
+    (ENNReal.continuous_pow k).comp
+      (ENNReal.continuous_coe.comp (continuous_const.add continuous_id))
   have ht : Tendsto (fun ε : ℝ≥0 => ((1+ε : ℝ≥0) : ℝ≥0∞)^k) (𝓝[>] 0) (𝓝 1) := by
-    simpa using (hc.continuousAt.continuousWithinAt :
-      ContinuousWithinAt _ (Ioi (0 : ℝ≥0)) 0)
+    have hlim := (hc.continuousAt (x := (0 : ℝ≥0))).continuousWithinAt (s := Ioi (0 : ℝ≥0))
+    have hzero : (((1 + (0 : ℝ≥0) : ℝ≥0) : ℝ≥0∞) ^ k) = 1 := by simp
+    change Tendsto _ (𝓝[>] (0 : ℝ≥0)) (𝓝 (((1 + (0 : ℝ≥0) : ℝ≥0) : ℝ≥0∞) ^ k)) at hlim
+    rwa [hzero] at hlim
   have hm := ENNReal.Tendsto.mul_const ht (b := b) (Or.inl one_ne_zero)
   rw [one_mul] at hm
   apply ge_of_tendsto hm
@@ -85,7 +88,7 @@ theorem area_injective_C1_immersion {k n : ℕ} (f : Space k → Space n)
   have hjpos (x) : 0 < J x := by
     change 0 < (A x).toLinearMap.normDet
     exact lt_of_le_of_ne (A x).toLinearMap.normDet_nonneg
-      (((A x).toLinearMap.normDet_ne_zero_tfae.out 5 1).mp (hrank x)).symm
+      (Ne.symm (((A x).toLinearMap.normDet_ne_zero_tfae.out 5 1).mp (hrank x)))
   have hw (x) : ENNReal.ofReal (A x).toLinearMap.normDet = w x :=
     ENNReal.ofReal_coe_nnreal (p := J x)
   have hem := hf.continuous.measurableEmbedding hi
@@ -111,8 +114,10 @@ theorem area_injective_C1_immersion {k n : ℕ} (f : Space k → Space n)
     have comparison (y) (hy : y ∈ T) : w y ≤ (C : ℝ≥0∞)*w x ∧ w x ≤ (C : ℝ≥0∞)*w y := by
       obtain ⟨h1,h2⟩ := (ht hy).2
       constructor
-      · exact_mod_cast h1.le
-      · exact_mod_cast h2.le
+      · change (J y : ℝ≥0∞) ≤ (C : ℝ≥0∞) * (J x : ℝ≥0∞)
+        exact_mod_cast h1.le
+      · change (J x : ℝ≥0∞) ≤ (C : ℝ≥0∞) * (J y : ℝ≥0∞)
+        exact_mod_cast h2.le
     have one : ν T ≤ (C : ℝ≥0∞)*(w x * volume T) := by
       rw [hν, ← mul_assoc, ← setLIntegral_const]
       exact setLIntegral_mono' hT (fun y hy => (comparison y hy).1)
@@ -121,9 +126,9 @@ theorem area_injective_C1_immersion {k n : ℕ} (f : Space k → Space n)
       exact setLIntegral_mono' hT (fun y hy => (comparison y hy).2)
     rw [hμ]
     constructor
-    · exact up.trans ((mul_le_mul_of_nonneg_left two (zero_le ((C : ℝ≥0∞)^k))).trans_eq
+    · exact up.trans ((mul_le_mul_of_nonneg_left two bot_le).trans_eq
         (by rw [← mul_assoc, ← pow_succ]))
-    · exact one.trans ((mul_le_mul_of_nonneg_left dn (zero_le (C : ℝ≥0∞))).trans_eq
+    · exact one.trans ((mul_le_mul_of_nonneg_left dn bot_le).trans_eq
         (by rw [← mul_assoc, ← pow_succ']))
   have heq : μ = ν := by
     ext T hT

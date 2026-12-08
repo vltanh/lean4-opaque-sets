@@ -42,7 +42,8 @@ theorem dilatedSupportBody_subset {d : ℕ}
         mul_le_mul_of_nonneg_left (hx u) (div_nonneg ha hb.le)
       _ = (a * h u) / b := by ring
       _ ≤ k u := (div_le_iff₀ hb).2 (by simpa only [mul_comm (k u) b] using hle u)
-  · rw [smul_smul, show b * (a / b) = a by field_simp [hb.ne']]
+  · change b • ((a / b) • x) = a • x
+    rw [smul_smul, show b * (a / b) = a by field_simp [hb.ne']]
 
 /-- Restricting the target enlarges its class of opaque barriers in every
 dimension. This remains valid even when an infimum is infinite. -/
@@ -108,8 +109,7 @@ theorem uniformPositiveGap_of_supportOrder {X I : Type*} [PseudoMetricSpace X]
   have hbc := continuousOn_of_supportOrder hunit hnear hbpos hb
   have hpc := continuousOn_of_supportOrder hunit hnear hppos hp
   have hhalf : ContinuousOn (fun x => perimeter x / 2) s := by
-    simpa only [div_eq_mul_inv] using hpc.mul
-      (continuousOn_const : ContinuousOn (fun _ : X => (2 : ℝ)⁻¹) s)
+    exact hpc.div continuousOn_const (fun _ _ => two_ne_zero)
   exact hcompact.exists_forall_le' (hbc.sub hhalf) (fun x hx => sub_pos.mpr (hstrict x hx))
 
 /-- In a planar John ellipse, let `v` be the small semiaxis and `u` the large

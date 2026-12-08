@@ -32,13 +32,13 @@ theorem hmeasure_image_le_of_dist_le {X : Type*} [Nonempty X] {n p : ℕ}
     apply Set.image_congr
     intro x hx
     apply dist_le_zero.mp
-    simpa only [invFunOn_apply_eq hx, dist_self, mul_zero] using
-      h _ (invFunOn_apply_mem hx) x hx
+    simpa only [F, invFunOn_apply_eq (f := g) hx, dist_self, mul_zero] using
+      h (invFunOn g T (g x)) (invFunOn_apply_mem hx) x hx
   rw [← him]
   simp only [hmeasure, Measure.euclideanHausdorffMeasure_def, Measure.smul_apply,
     ENNReal.smul_def, smul_eq_mul]
   rw [mul_left_comm ((C : ℝ≥0∞)^k)]
-  apply mul_le_mul_of_nonneg_left _ (zero_le _)
+  apply mul_le_mul_of_nonneg_left _ bot_le
   simpa only [ENNReal.rpow_natCast] using hF.hausdorffMeasure_image_le (Nat.cast_nonneg k)
 
 /-- Tangent-area estimates on *all subsets* of a neighborhood of an
@@ -93,6 +93,7 @@ theorem local_area_of_strict_immersion {k n : ℕ} (f : Space k → Space n)
         _ = _ := by ring
     · linarith
   have hA : hmeasure k (A '' T) = ENNReal.ofReal A.toLinearMap.normDet * volume T := by
+    change hmeasure k (A.toLinearMap '' T) = _
     simpa only [hmeasure, finrank_euclideanSpace_fin] using
       A.toLinearMap.euclideanHausdorffMeasure_image_eq_normDet_mul_volume T
   rw [← hA]

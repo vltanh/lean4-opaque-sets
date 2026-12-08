@@ -10,6 +10,7 @@ its bottom face. Horizontal lines in that face are included. -/
 namespace OpaqueSets
 
 open Set
+open scoped NNReal
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -26,7 +27,7 @@ theorem prismBarrier_eq_frontier_sdiff {K : Set E} (hK : IsCompact K)
   ext ⟨x,t⟩
   simp only [prismBarrier, Set.mem_union, Set.mem_prod, Set.mem_sdiff, Set.mem_insert_iff,
     Set.mem_singleton_iff, Set.mem_Icc, frontier, hK.isClosed.closure_eq]
-  have hsub : x ∈ interior K → x ∈ K := interior_subset
+  have hsub : x ∈ interior K → x ∈ K := fun hx => interior_subset hx
   grind
 
 private theorem upward_ray_hits_prism {K : Set E} (hK : IsCompact K)
@@ -48,7 +49,9 @@ private theorem upward_ray_hits_prism {K : Set E} (hK : IsCompact K)
       let t : ℝ≥0 := ⟨(R+1)/‖v.1‖,by positivity⟩
       have hdist := Metric.mem_closedBall.mp (hball (hall t).1)
       change dist (p.1 + (t:ℝ) • v.1) p.1 ≤ R at hdist
-      rw [dist_eq_norm,add_sub_cancel_left,norm_smul,Real.norm_eq_abs,abs_of_nonneg t.2] at hdist
+      rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs] at hdist
+      have ht : 0 ≤ (t : ℝ) := t.2
+      rw [abs_of_nonneg ht] at hdist
       have heq : (t:ℝ)*‖v.1‖ = R+1 := div_mul_cancel₀ _ hn.ne'
       linarith
     · have hpos := lt_of_le_of_ne hvz (Ne.symm hflat)

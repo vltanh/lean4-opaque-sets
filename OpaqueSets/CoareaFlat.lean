@@ -34,14 +34,30 @@ private theorem sheetParameter_finrank (m : ℕ) :
     Module.finrank_self]
   simp [Space]
 
+private theorem hausdorffMeasure_affine_image {U V : Type*}
+    [NormedAddCommGroup U] [InnerProductSpace ℝ U] [FiniteDimensional ℝ U]
+    [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
+    [MeasurableSpace U] [BorelSpace U] [MeasurableSpace V] [BorelSpace V]
+    (A : U →ᵃ[ℝ] V) (s : Set U) :
+    Measure.euclideanHausdorffMeasure (Module.finrank ℝ U) (A '' s) =
+      ENNReal.ofReal A.linear.normDet * volume s := by
+  have hA (x : U) : A x = A.linear x + A 0 := by
+    simpa only [vadd_eq_add, add_zero] using A.map_vadd 0 x
+  have hTranslation : Isometry (fun x : V => x + A 0) :=
+    Isometry.of_dist_eq fun x y => dist_add_right x y (A 0)
+  have hImage : A '' s = (fun x : V => x + A 0) '' (A.linear '' s) := by
+    rw [Set.image_image]
+    exact Set.image_congr (fun x _ => hA x)
+  rw [hImage, hTranslation.euclideanHausdorffMeasure_image]
+  exact A.linear.euclideanHausdorffMeasure_image_eq_normDet_mul_volume s
+
 /-- Hausdorff measure of the whole affine sheet patch. -/
 theorem sheetPatch_measure {m n : ℕ} (A : SheetParameter m →ᵃ[ℝ] Space n)
     (D : Set (Space m × ℝ)) (hD : NullMeasurableSet D (volume.prod volume)) :
     hmeasure (m+1) (sheetPatch A D) = ENNReal.ofReal A.linear.normDet *
       (volume.prod volume) D := by
   unfold sheetPatch
-  rw [← sheetParameter_finrank m, AffineMap.euclideanHausdorffMeasure_image,
-    InnerProductSpace.euclideanHausdorffMeasure_eq_volume]
+  rw [← sheetParameter_finrank m, hausdorffMeasure_affine_image]
   exact congrArg (ENNReal.ofReal A.linear.normDet * ·)
     ((WithLp.volume_preserving_ofLp (Space m) ℝ).measure_preimage hD)
 
@@ -79,8 +95,7 @@ theorem sheetPatch_fiber_measure {m n : ℕ} (A : SheetParameter m →ᵃ[ℝ] S
         (volume : Measure ℝ) (Prod.mk y ⁻¹' D) := by
   rw [sheetPatch_inter_offset A π hπ D y]
   have hr : Module.finrank ℝ ℝ = 1 := Module.finrank_self ℝ
-  rw [← hr, AffineMap.euclideanHausdorffMeasure_image,
-    InnerProductSpace.euclideanHausdorffMeasure_eq_volume] <;> rfl
+  rw [← hr, hausdorffMeasure_affine_image] <;> rfl
 
 /-- Rectifiable coarea identity for one affine sheet. The multiplicative
 form also handles zero Jacobians and infinite patch area. -/
@@ -131,8 +146,8 @@ theorem countableAffineSheets_coarea {m n : ℕ}
   intro i
   have hj : 0 < (A i).linear.normDet :=
     lt_of_le_of_ne (A i).linear.normDet_nonneg
-      (((A i).linear.normDet_ne_zero_tfae.out 5 1).mp
-        ((A i).linear_injective_iff.mpr (hinj i))).symm
+      (Ne.symm (((A i).linear.normDet_ne_zero_tfae.out 5 1).mp
+        ((A i).linear_injective_iff.mpr (hinj i))))
   have hJ := (ENNReal.ofReal_pos.mpr hj).ne'
   simp only [F, B, sheetPatch_fiber_measure (A i) π (hπ i) (D i)]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,

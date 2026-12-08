@@ -39,15 +39,16 @@ instance frameOrthogonal_compact (d : ℕ) : CompactSpace (FrameOrthogonal d) :=
     (fun k _ => sq_nonneg _) (Finset.mem_univ i)).trans_eq hsum
   constructor <;> nlinarith [sq_nonneg (A i j - 1), sq_nonneg (A i j + 1)]
 
-private def orthogonalUniverse (d : ℕ) : PositiveCompacts (FrameOrthogonal d) :=
-  ⟨⟨univ, isCompact_univ⟩, by simp⟩
+def orthogonalUniverse (d : ℕ) : PositiveCompacts (FrameOrthogonal d) := ⊤
 
 /-- Haar probability normalized on the whole compact orthogonal group. -/
 noncomputable def orthogonalHaar (d : ℕ) : Measure (FrameOrthogonal d) :=
   Measure.haarMeasure (orthogonalUniverse d)
 
 instance orthogonalHaar_probability (d : ℕ) : IsProbabilityMeasure (orthogonalHaar d) where
-  measure_univ := Measure.haarMeasure_self (K₀ := orthogonalUniverse d)
+  measure_univ := by
+    simpa only [orthogonalHaar, orthogonalUniverse, PositiveCompacts.coe_top] using
+      (Measure.haarMeasure_self (K₀ := orthogonalUniverse d))
 
 instance orthogonalHaar_haar (d : ℕ) : Measure.IsHaarMeasure (orthogonalHaar d) := by
   unfold orthogonalHaar
@@ -103,9 +104,10 @@ theorem haarTwoFrameLaw_orthonormal {d : ℕ} {s t : Fin d} (hst : s ≠ t) :
     ∀ᵐ p ∂haarTwoFrameLaw s t, (∑ i, (p.1 i)^2) = 1 ∧
       (∑ i, (p.2 i)^2) = 1 ∧ (∑ i, p.1 i*p.2 i) = 0 := by
   apply (ae_map_iff (continuous_twoFrameColumns s t).aemeasurable (by measurability)).2
-  exact Filter.Eventually.of_forall fun Q => ⟨by simpa [twoFrameColumns, pow_two] using
-    frameColumn_gram Q s s, by simpa [twoFrameColumns, pow_two] using frameColumn_gram Q t t,
-    by simpa [twoFrameColumns, hst] using frameColumn_gram Q s t⟩
+  refine Filter.Eventually.of_forall fun Q => ⟨?_, ?_, ?_⟩
+  · simpa [twoFrameColumns, pow_two] using frameColumn_gram Q s s
+  · simpa [twoFrameColumns, pow_two] using frameColumn_gram Q t t
+  · simpa [twoFrameColumns, hst] using frameColumn_gram Q s t
 
 private noncomputable def framePerm {d : ℕ} (e : Equiv.Perm (Fin d)) : FrameOrthogonal d :=
   ⟨e.permMatrix ℝ, by
@@ -116,7 +118,7 @@ private noncomputable def framePerm {d : ℕ} (e : Equiv.Perm (Fin d)) : FrameOr
 private theorem framePerm_column {d : ℕ} (e : Equiv.Perm (Fin d))
     (Q : FrameOrthogonal d) (s i : Fin d) :
     frameColumn s (framePerm e * Q) i = frameColumn s Q (e i) := by
-  change (e.toPEquiv.toMatrix * Q.val) i s = Q.val (e i) s
+  change ((e.toPEquiv.toMatrix : Matrix (Fin d) (Fin d) ℝ) * Q.val) i s = Q.val (e i) s
   rw [PEquiv.toMatrix_toPEquiv_mul] <;> rfl
 
 private theorem permute_distinct_pair {d : ℕ} {i j a b : Fin d} (hij : i ≠ j) (hab : a ≠ b) :

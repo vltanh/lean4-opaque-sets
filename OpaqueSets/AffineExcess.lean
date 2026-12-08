@@ -108,10 +108,10 @@ theorem lineMass_stretch {s S : ℝ} (hs : 0 < s) (horder : s ≤ S)
       _ = _ := by rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]; ac_rfl
   have hc : s^2/S = r*s := by dsimp [r]; ring
   rw [heq, hc, ENNReal.ofReal_mul hr.le]
-  refine mul_le_mul_of_nonneg_left ?_ (zero_le _)
+  refine mul_le_mul_of_nonneg_left ?_ bot_le
   apply lintegral_mono
   intro m
-  exact mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal (slopeWeight_contract hr.le hr1 m)) (zero_le _)
+  exact mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal (slopeWeight_contract hr.le hr1 m)) bot_le
 
 /-- Slope-chart affine lines. -/
 def slopeLine (m b : ℝ) : Set (ℝ × ℝ) := {p | p.1 + m*p.2 = b}
@@ -177,7 +177,7 @@ theorem stretchBestLineExcess {s S : ℝ} (hs : 0 < s) (horder : s ≤ S)
   calc
     _ ≤ ENNReal.ofReal (s^2/S) * lineMass (incidenceExcess K A) :=
       mul_le_mul_of_nonneg_left
-        (iInf_le (fun B : competitors => lineMass (incidenceExcess K B.val)) ⟨A,hA⟩) (zero_le _)
+        (iInf_le (fun B : competitors => lineMass (incidenceExcess K B.val)) ⟨A,hA⟩) bot_le
     _ ≤ _ := stretchIncidenceExcess hs horder K A
 
 end OpaqueSets

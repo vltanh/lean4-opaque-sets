@@ -95,7 +95,7 @@ theorem polytope_boundary_patches {d : ℕ} (V : Finset (Space d))
     have hxK : x∈K := hK.1.isClosed.frontier_subset hx
     obtain ⟨v,hv,hs⟩ := fullBody_support_normal hK hx
     obtain ⟨S,hSV,hxS,hS⟩ := support_vertices V (u := v) hxK
-      (fun y hy => hs y (subset_convexHull ℝ (V : Set _) hy))
+      (fun y hy => hs y (subset_convexHull ℝ (V : Set (Space d)) (Finset.mem_coe.mpr hy)))
     have hSA : S∈A := Finset.mem_filter.mpr
       ⟨Finset.mem_powerset.mpr hSV,v,⟪v,x⟫_ℝ,hv,hs,hS,x,hxK,rfl⟩
     let i := e ⟨S,hSA⟩
@@ -109,7 +109,7 @@ theorem polytope_boundary_patches {d : ℕ} (V : Finset (Space d))
   refine ⟨A.card,disjointed C,u,b,?_,disjoint_disjointed C,?_,hnorm,?_,hh⟩
   · intro i
     rw [disjointed_apply,Finset.sup_set_eq_biUnion]
-    exact (hC i).diff (measurableSet_iUnion fun j => measurableSet_iUnion fun _ => hC j)
+    exact (hC i).diff (MeasurableSet.iUnion fun j => MeasurableSet.iUnion fun _ => hC j)
   · rw [iUnion_disjointed,hcover]
   · intro i x hx
     exact (show x∈C i from disjointed_le C i hx).2

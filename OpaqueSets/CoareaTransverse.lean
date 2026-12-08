@@ -9,7 +9,7 @@ transverse coordinates used in the flat coarea formula. -/
 
 namespace OpaqueSets
 
-open Set MeasureTheory Function
+open Set MeasureTheory Function Module
 open scoped ENNReal
 
 /-- A surjective affine map from dimension m+1 to m is coordinate projection
@@ -22,8 +22,9 @@ theorem transverse_coordinates {m : ℕ} (q : Space (m+1) →ᵃ[ℝ] Space m)
   have hrange : L.range = ⊤ := LinearMap.range_eq_top.mpr hsur
   obtain ⟨g, hg⟩ := L.exists_rightInverse_of_surjective hrange
   have hright : Function.RightInverse g L := LinearMap.ext_iff.mp hg
-  have hdim := L.finrank_range_add_finrank_ker
-  simp only [hrange, finrank_top, finrank_euclideanSpace_fin] at hdim
+  have hdim : finrank ℝ L.range + finrank ℝ L.ker = finrank ℝ (Space (m + 1)) :=
+    L.finrank_range_add_finrank_ker
+  rw [hrange, finrank_top, finrank_euclideanSpace_fin, finrank_euclideanSpace_fin] at hdim
   let b : ℝ ≃ₗ[ℝ] L.ker := LinearEquiv.ofFinrankEq _ _ (by rw [Module.finrank_self]; omega)
   let G : Space m × ℝ →ₗ[ℝ] Space (m+1) := g.coprod (L.ker.subtype.comp b.toLinearMap)
   have hG : Surjective G := by

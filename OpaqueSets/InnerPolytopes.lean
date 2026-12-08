@@ -26,7 +26,9 @@ theorem inner_polytope_sandwich {d : ℕ} {K : Set (Space d)} (hK : IsCompact K)
   have hpc : IsCompact P := hT.isCompact_convexHull ℝ
   have hpconv : Convex ℝ P := convex_convexHull _ _
   have net (z : Space d) (hz : z ∈ K) : ∃ v ∈ T, dist z v < e := by
-    simpa only [Set.mem_iUnion, Metric.mem_ball] using hnet hz
+    obtain ⟨v, hv, hdist⟩ := (show ∃ v, ∃ _ : v ∈ T, dist z v < e by
+      simpa only [Set.mem_iUnion, Metric.mem_ball] using hnet hz)
+    exact ⟨v, hv, hdist⟩
   obtain ⟨v₀,hv₀,_⟩ := net 0 (hin (mem_closedBall_self hr.le))
   have hn : P.Nonempty := ⟨v₀, subset_convexHull ℝ T hv₀⟩
   refine ⟨hT.toFinset, ?_, ?_⟩

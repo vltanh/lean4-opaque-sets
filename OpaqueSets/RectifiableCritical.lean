@@ -40,10 +40,12 @@ private theorem small_area_near_singular_linear {k n : ℕ}
   have contJ : Continuous (fun t => (2 : ℝ)^k * (G t).toLinearMap.normDet) :=
     continuous_const.mul (continuous_normDet_euclidean.comp contG)
   have hlim : Tendsto (fun t => (2 : ℝ)^k * (G t).toLinearMap.normDet) (𝓝[>] (0 : ℝ≥0)) (𝓝 0) := by
-    simpa only [hz, mul_zero] using (contJ.continuousAt.continuousWithinAt :
-      ContinuousWithinAt _ (Ioi (0 : ℝ≥0)) 0)
-  obtain ⟨δ,hδ,hd⟩ := ((self_mem_nhdsWithin : ∀ᶠ t in 𝓝[>] (0 : ℝ≥0), 0 < t).and
-    (hlim.eventually_lt_const (show (0 : ℝ) < ε from he))).exists
+    have hlim := (contJ.continuousAt (x := (0 : ℝ≥0))).tendsto.mono_left
+      (nhdsWithin_le_nhds (s := Ioi (0 : ℝ≥0)))
+    change Tendsto _ (𝓝[>] (0 : ℝ≥0)) (𝓝 ((2 : ℝ)^k * (G 0).toLinearMap.normDet)) at hlim
+    simpa only [hz, mul_zero] using hlim
+  have hpos : ∀ᶠ t in 𝓝[>] (0 : ℝ≥0), 0 < t := self_mem_nhdsWithin
+  obtain ⟨δ, hδ, hd⟩ := (hpos.and (hlim.eventually_lt_const (show (0 : ℝ) < ε from he))).exists
   have hcoef : (2 : ℝ≥0∞)^k * ENNReal.ofReal (G δ).toLinearMap.normDet ≤ ε := by
     simpa only [ENNReal.ofReal_mul (pow_nonneg (by norm_num : (0:ℝ) ≤ 2) _),
       ENNReal.ofReal_pow (by norm_num : (0:ℝ) ≤ 2), ENNReal.ofReal_ofNat,
@@ -54,9 +56,9 @@ private theorem small_area_near_singular_linear {k n : ℕ}
       ‖A z‖ ≤ ‖G δ z‖ ∧ (δ : ℝ)*‖z‖ ≤ ‖G δ z‖ := by
     rw [hG, e.norm_map]
     let p : E := WithLp.toLp 2 (A z,(δ : ℝ) • z)
-    exact ⟨WithLp.norm_fst_le p, by
+    exact ⟨WithLp.norm_fst_le (Space n) p, by
       simpa only [p, WithLp.toLp_snd, norm_smul, Real.norm_eq_abs, abs_of_nonneg δ.coe_nonneg]
-        using WithLp.norm_snd_le p⟩
+        using WithLp.norm_snd_le (Space n) p⟩
   have hdist (x) (hx : x ∈ T) (y) (hy : y ∈ T) :
       dist (f x) (f y) ≤ (2 : ℝ≥0) * dist (G δ x) (G δ y) := by
     obtain ⟨h1,h2⟩ := hbound (x-y)
@@ -69,10 +71,11 @@ private theorem small_area_near_singular_linear {k n : ℕ}
     _ ≤ (2 : ℝ≥0∞)^k * hmeasure k (G δ '' T) :=
       hmeasure_image_le_of_dist_le k f (G δ) hdist
     _ = ((2 : ℝ≥0∞)^k * ENNReal.ofReal (G δ).toLinearMap.normDet) * volume T := by
+      change (2 : ℝ≥0∞)^k * hmeasure k ((G δ).toLinearMap '' T) = _
       have hv := (G δ).toLinearMap.euclideanHausdorffMeasure_image_eq_normDet_mul_volume T
       simpa only [hmeasure, finrank_euclideanSpace_fin, mul_assoc] using
         congrArg ((2 : ℝ≥0∞)^k * ·) hv
-    _ ≤ _ := mul_le_mul_of_nonneg_right hcoef (zero_le _)
+    _ ≤ _ := mul_le_mul_of_nonneg_right hcoef bot_le
 
 private theorem critical_image_bounded {k n : ℕ}
     (f : Space k → Space n) (S : Set (Space k)) (A : Space k → Space k →L[ℝ] Space n)
@@ -97,7 +100,7 @@ private theorem critical_image_bounded {k n : ℕ}
       (ε : ℝ≥0∞)*volume (closedBall (0 : Space k) R ∩ T i) := by
     obtain ⟨x,hx,hL⟩ := hder hne i
     exact (hh (L i) (by simpa only [hL] using hA x hx) _ (happ i)).trans
-      (mul_le_mul_of_nonneg_left (measure_mono (inter_subset_inter_left _ hb)) (zero_le _))
+      (mul_le_mul_of_nonneg_left (measure_mono (inter_subset_inter_left _ hb)) bot_le)
   calc
     _ ≤ hmeasure k (⋃ i, f '' (S ∩ T i)) := by
       apply measure_mono
@@ -111,7 +114,7 @@ private theorem critical_image_bounded {k n : ℕ}
         (pairwise_disjoint_mono hdis fun _ => inter_subset_right)
         (fun i => measurableSet_closedBall.inter (hmeas i))]
     _ ≤ _ := mul_le_mul_of_nonneg_left (measure_mono (iUnion_subset fun _ => inter_subset_left))
-      (zero_le _)
+      bot_le
 
 /-- The higher-codimension critical image is Hausdorff-null in the source
 dimension. Neither measurability of the parameter set nor injectivity of the
@@ -126,10 +129,11 @@ theorem critical_image_hmeasure_zero {k n : ℕ}
       have h := ENNReal.Tendsto.mul_const (ENNReal.continuous_coe.tendsto (0 : ℝ≥0))
         (b := V) (Or.inr measure_closedBall_lt_top.ne)
       simpa only [ENNReal.coe_zero, zero_mul] using h.mono_left nhdsWithin_le_nhds
-    apply le_antisymm _ (zero_le _)
+    apply le_antisymm _ bot_le
     apply ge_of_tendsto hlim
     filter_upwards [self_mem_nhdsWithin] with ε he
-    exact critical_image_bounded f _ A (fun x hx => (hf x hx.1).mono inter_subset_left)
+    exact critical_image_bounded f (S ∩ closedBall 0 R) A
+      (fun x hx => (hf x hx.1).mono inter_subset_left)
       (fun x hx => hA x hx.1) R inter_subset_right ε he
   conv_lhs => rw [← iUnion_inter_closedBall_nat S 0, image_iUnion]
   exact measure_iUnion_null_iff.mpr (fun i => hzero i)

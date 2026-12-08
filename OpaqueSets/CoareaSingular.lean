@@ -37,9 +37,10 @@ theorem countable_singular_faces_coarea {p n m : ℕ}
     (∫⁻ y : Space m, hmeasure 1 ((⋃ i, F i) ∩ π ⁻¹' {y})) = 0 := by
   have ha : ∀ᵐ y ∂(volume : Measure (Space m)), ∀ i, F i ∩ π ⁻¹' {y} = ∅ :=
     ae_all_iff.mpr (fun i => singular_face_sections_empty (A i) π (hsing i) (hF i))
-  have hz : (fun y : Space m => hmeasure 1 ((⋃ i, F i) ∩ π ⁻¹' {y})) =ᵐ[volume] 0 := by
+  have hz : (fun y : Space m => hmeasure 1 ((⋃ i, F i) ∩ π ⁻¹' {y}))
+      =ᵐ[volume] (fun _ => 0) := by
     filter_upwards [ha] with y hy
-    simp only [Set.iUnion_inter, hy, iUnion_empty, measure_empty, Pi.zero_apply]
-  simpa only [lintegral_zero] using lintegral_congr_ae hz
+    simp only [Set.iUnion_inter, hy, iUnion_empty, measure_empty]
+  rw [lintegral_congr_ae hz, lintegral_zero]
 
 end OpaqueSets

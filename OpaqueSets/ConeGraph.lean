@@ -22,7 +22,7 @@ theorem graph_measure_le {k d : ℕ} {f : Space k → Space d} {L : NNReal}
   simp only [hmeasure, Measure.euclideanHausdorffMeasure_def, Measure.smul_apply,
     ENNReal.smul_def, smul_eq_mul]
   rw [← mul_left_comm]
-  exact mul_le_mul_of_nonneg_left (by simpa only [ENNReal.rpow_natCast] using hu) (zero_le _)
+  exact mul_le_mul_of_nonneg_left (by simpa only [ENNReal.rpow_natCast] using hu) bot_le
 
 /-- A compact Lipschitz image is admissibly countably rectifiable, using the
 one chart repeatedly. It has finite measure whenever its base does. -/
@@ -31,7 +31,7 @@ theorem rectifiable_graph {k d : ℕ} {f : Space k → Space d} {L : NNReal}
     Rectifiable k (f '' D) := by
   refine ⟨(hD.image hf.continuous).measurableSet.nullMeasurableSet,
     (fun _ => D), (fun _ => f), (fun _ => ⟨L, hf.lipschitzOnWith⟩), ?_⟩
-  simp
+  rw [Set.iUnion_const, Set.sdiff_self, measure_empty]
 
 noncomputable def coneRoof {k : ℕ} (w : Fin k → ℝ) (H : ℝ) (x : Space k) : Space (k+1) :=
   joinHeight x (H * (1 - ‖diagonalMap (fun i => (w i)⁻¹) x‖))
@@ -51,7 +51,9 @@ theorem coneRoof_lipschitz {k : ℕ} (w : Fin k → ℝ) {H u : ℝ} (hH : 0 < H
   intro x y
   have hnum : |‖inv x‖ - ‖inv y‖| ≤ (1/u)*dist x y :=
     (abs_norm_sub_norm_le (inv x) (inv y)).trans
-      (by simpa only [dist_eq_norm] using hInv.dist_le_mul x y)
+      (by
+        rw [← dist_eq_norm]
+        exact hInv.dist_le_mul x y)
   have hs : |H*(1-‖inv x‖) - H*(1-‖inv y‖)| ≤ (H/u)*dist x y := by
     rw [show H*(1-‖inv x‖) - H*(1-‖inv y‖) = -(H*(‖inv x‖-‖inv y‖)) by ring,
       abs_neg, abs_mul, abs_of_pos hH]
@@ -60,7 +62,7 @@ theorem coneRoof_lipschitz {k : ℕ} (w : Fin k → ℝ) {H u : ℝ} (hH : 0 < H
       _ = _ := by ring
   have hs2 := pow_le_pow_left₀ (abs_nonneg _) hs 2
   rw [sq_abs] at hs2
-  apply (sq_le_sq₀ dist_nonneg (by positivity)).mp
+  apply (sq_le_sq₀ dist_nonneg (mul_nonneg (by positivity : 0 ≤ 1 + (H/u)^2) dist_nonneg)).mp
   change dist (joinHeight x _) (joinHeight y _) ^ 2 ≤ ((1+(H/u)^2)*dist x y)^2
   rw [joinHeight_dist_sq]
   change dist x y ^ 2 + (H*(1-‖inv x‖)-H*(1-‖inv y‖))^2 ≤ _
@@ -78,11 +80,13 @@ theorem roof_image_eq_lateral {k : ℕ} (w : Fin k → ℝ) (hw : ∀ i, 0<w i)
     refine ⟨(x,1-‖x‖), ⟨sub_nonneg.mpr hn, by simp⟩, ?_⟩
     change joinHeight _ _ = joinHeight _ (H*(1-‖(baseEquiv w hw).symm (baseEquiv w hw x)‖))
     rw [LinearEquiv.symm_apply_apply]
+    rfl
   · rintro ⟨⟨x,z⟩, ⟨hz,he⟩, rfl⟩
     change ‖x‖ + z = 1 at he
     have hn : ‖x‖ ≤ 1 := by change 0 ≤ z at hz; linarith
     refine ⟨baseEquiv w hw x, ⟨x, by simpa [mem_closedBall] using hn, rfl⟩, ?_⟩
     change joinHeight _ (H*(1-‖(baseEquiv w hw).symm (baseEquiv w hw x)‖)) = joinHeight _ (H*z)
     rw [LinearEquiv.symm_apply_apply, show 1-‖x‖ = z by linarith]
+    rfl
 
 end OpaqueSets

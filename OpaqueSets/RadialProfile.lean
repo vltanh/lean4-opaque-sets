@@ -8,7 +8,7 @@ public import OpaqueSets.Geometry
 
 namespace OpaqueSets
 
-open MeasureTheory Set Metric
+open MeasureTheory MeasureTheory.Measure Set Metric
 open scoped ENNReal
 
 /-- Squared relative radius of a two-plane section, extended by zero beyond
@@ -23,8 +23,10 @@ private theorem radial_polynomial_integral (k : ℕ) :
     rw [pow_add]
     ring
   rw [eqf, intervalIntegral.integral_sub
-    ((continuous_id.pow k).intervalIntegrable _ _)
-    ((continuous_id.pow (k+2)).intervalIntegrable _ _), integral_pow, integral_pow]
+    (show IntervalIntegrable (fun t : ℝ => t^k) volume 0 1 from
+      (continuous_id.pow k).intervalIntegrable _ _)
+    (show IntervalIntegrable (fun t : ℝ => t^(k+2)) volume 0 1 from
+      (continuous_id.pow (k+2)).intervalIntegrable _ _), integral_pow, integral_pow]
   have hden : (k : ℝ)+2+1 = (k : ℝ)+3 := by ring
   simp [hden]
 
@@ -46,9 +48,11 @@ private theorem norm_profile_integral (m : ℕ) :
         Set.inter_comm, Ioi_inter_Iic, ← intervalIntegral.integral_of_le zero_le_one,
         radial_polynomial_integral]
     rw [integral_fun_norm_addHaar volume squaredSectionScale, finrank_euclideanSpace_fin]
-    simp only [Nat.succ_sub_one,hi,nsmul_eq_mul,smul_eq_mul]
+    simp only [Nat.succ_sub_one, nsmul_eq_mul]
+    rw [hi]
+    simp only [smul_eq_mul]
     have hball : volume.real (ball (0 : Space (k+1)) 1) = unitVolume (k+1) := by
-      simp only [unitVolume,Measure.real,addHaar_closedBall_eq_addHaar_ball volume]
+      exact (addHaar_real_closedBall_eq_addHaar_real_ball volume (0 : Space (k+1)) 1).symm
     rw [hball]
     have hone : 0 < (k:ℝ)+1 := by positivity
     have hthree : 0 < (k:ℝ)+3 := by positivity
@@ -71,6 +75,8 @@ theorem ellipsoid_profile_mass {m : ℕ} (T : Space m ≃L[ℝ] Space m) :
       hmap, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul] <;> rfl
   have hint := T.toHomeomorph.measurableEmbedding.integral_map (μ := (volume : Measure (Space m)))
     (fun y : Space m => squaredSectionScale ‖y‖)
+  change (∫ y : Space m, squaredSectionScale ‖y‖ ∂Measure.map T volume) =
+    (∫ y : Space m, squaredSectionScale ‖T y‖) at hint
   rw [← hint,hmap,integral_smul_measure,norm_profile_integral,hvol,smul_eq_mul]
   ring
 

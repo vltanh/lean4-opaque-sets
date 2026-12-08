@@ -15,10 +15,12 @@ noncomputable def joinHeight {k : ℕ} (x : Space k) (z : ℝ) : Space (k+1) :=
   WithLp.toLp 2 (Fin.snoc (fun i => x i) z)
 
 @[simp] theorem joinHeight_first {k : ℕ} (x : Space k) (z : ℝ) (i : Fin k) :
-    joinHeight x z i.castSucc = x i := Fin.snoc_castSucc ..
+    joinHeight x z i.castSucc = x i := by
+  simp [joinHeight]
 
 @[simp] theorem joinHeight_last {k : ℕ} (x : Space k) (z : ℝ) :
-    joinHeight x z (Fin.last k) = z := Fin.snoc_last ..
+    joinHeight x z (Fin.last k) = z := by
+  simp [joinHeight]
 
 /-- Diagonal multiplication in Euclidean coordinates. -/
 noncomputable def diagonalMap {k : ℕ} (w : Fin k → ℝ) (x : Space k) : Space k :=

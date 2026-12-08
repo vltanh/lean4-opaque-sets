@@ -56,8 +56,14 @@ theorem haarLongBlock_abs_det {m : ℕ} (Q : FrameOrthogonal (m+2)) :
     simp only [finSumFinEquiv_apply_left, haarLongBlock, Matrix.submatrix_apply]
   have hd := complementary_orthogonal_det M hm
   rw [ha,Matrix.det_fin_two] at hd
-  simpa only [haarSliceMinor,frameColumn,M,e,Matrix.toBlocks₂₂,Matrix.of_apply,
-    Matrix.submatrix_apply,finSumFinEquiv_apply_right,mul_comm] using hd
+  have hfirst : Fin.natAdd m (0 : Fin 2) = ⟨m, by omega⟩ := by
+    apply Fin.ext
+    simp
+  have hlast : Fin.natAdd m (1 : Fin 2) = Fin.last (m + 1) := by
+    apply Fin.ext
+    simp
+  simpa only [haarSliceMinor, frameColumn, M, e, Matrix.toBlocks₂₂, Matrix.of_apply,
+    Matrix.submatrix_apply, finSumFinEquiv_apply_right, hfirst, hlast, mul_comm] using hd
 
 /-- Projection of the ellipsoid parametrization into the first m frame coordinates. -/
 noncomputable def haarOffsetMap {m : ℕ} (Q : FrameOrthogonal (m+2)) (a : Fin (m+2) → ℝ) :
