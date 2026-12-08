@@ -2,27 +2,25 @@
 
 [![Lean Action CI](https://github.com/vltanh/lean4-opaque-sets/actions/workflows/lean_action_ci.yml/badge.svg?branch=main)](https://github.com/vltanh/lean4-opaque-sets/actions/workflows/lean_action_ci.yml?query=branch%3Amain)
 
-Draw a shape on a table and lay down some pieces of string. The pieces form an *opaque barrier* if every straight line that touches the shape also touches a piece of string. The goal is to use as little string as possible.
+An *opaque barrier* meets every straight line that meets its target. Here the target is a convex body, such as a filled triangle in the plane or a solid cube in three-dimensional space.
+
+Jones's bound is half the body's boundary measure (perimeter in 2D, surface area in 3D). Markus Kiderlen asked whether every fixed body forces a positive gap above that bound for all its barriers. The Lean proof gives an explicit gap for **every convex body** in **every Euclidean dimension $n\ge 2$**. [Kiderlen, §1, following (1.4)](https://arxiv.org/html/2605.13449v4#S1)
 
 ![A blue triangle with an orange barrier along its sloping sides. A horizontal line, a diagonal line, and a line along the base all meet the orange sides at marked points.](docs/figures/opaque-barrier.svg)
 
-*The sloping sides alone form a barrier. Even a line along the base meets the barrier at the corners.*
-
-For a convex shape such as a triangle or a disk, Jones's bound says a barrier needs at least half the perimeter in string. For a solid convex object, the corresponding bound is half its surface area. Markus Kiderlen asked whether every barrier for a fixed convex shape has to exceed that bound by some positive amount that depends only on the shape. [Kiderlen, §1, following (1.4)](https://arxiv.org/html/2605.13449v4#S1)
-
-Yes. The proof gives a positive gap for each fixed shape and shows how it depends on the shape's dimensions. Flattening a triangle shows how small the gap can get as the shape changes.
-
-![Two triangles with base length two. The orange barrier for the triangle of height one is 0.414 units longer than half its perimeter. At height one quarter the extra length is 0.031 units.](docs/figures/flattening-triangle.svg)
-
-*Both triangles have the same base length. The extra length is the length of the orange sides minus half the triangle's perimeter.*
+*The orange sides form a barrier. Even a line along the base meets it at the corners.*
 
 ## The quantitative bound
 
-Let $K\subset\mathbb R^n$, $n\ge 2$, be a compact convex body with interior, and let $a_1\ge\cdots\ge a_n>0$ be the semiaxes of the largest-volume ellipsoid contained in $K$. Every measurable, countably $(n-1)$-rectifiable opaque barrier has measure at least half the boundary measure of $K$ plus $c_nF(a)$. The coefficient $c_n>0$ depends only on dimension, and the shape factor is
+Let $K\subset\mathbb R^n$, $n\ge 2$, be a compact convex set with nonempty interior in $\mathbb R^n$, and let $a_1\ge\cdots\ge a_n>0$ be the semiaxes of the largest-volume ellipsoid contained in $K$. Every measurable, countably $(n-1)$-rectifiable opaque barrier has $(n-1)$-dimensional Hausdorff measure at least half that of the boundary of $K$ plus $c_nF(a)$. The coefficient $c_n>0$ depends only on dimension, and the shape factor is
 
 $$F(a)=\left(\prod_{i=1}^{n-2}a_i\right)\frac{a_n^2}{a_{n-1}}.$$
 
 For every prescribed list of positive ordered semiaxes, an affine cone attains the same order, with constants depending only on dimension. The infimum of the relative gap over that class has order $(a_n/a_{n-1})^2$. [Manuscript](docs/paper/main.pdf) · [LaTeX source and build instructions](docs/paper/README.md)
+
+![Two triangles with base length two. The orange barrier for the triangle of height one is 0.414 units longer than half its perimeter. At height one quarter the extra length is 0.031 units.](docs/figures/flattening-triangle.svg)
+
+*Flattening the triangle brings the length of the orange barrier closer to half its perimeter.*
 
 ## Definitions
 
