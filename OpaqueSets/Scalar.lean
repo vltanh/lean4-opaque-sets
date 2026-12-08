@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 Scalar consequences of the geometric proof, uncompiled draft.
@@ -6,6 +8,9 @@ This is not a formalization of Crofton, coarea, rectifiability, the John
 ellipsoid theorem, or the planar gap. The hypotheses are precisely the scalar
 inequalities supplied by those geometric steps in paper/sharp-jones-gap.md.
 -/
+
+@[expose] public section
+
 namespace OpaqueSets
 
 /-- Removing a coarea normalization factor in (0,1]. -/

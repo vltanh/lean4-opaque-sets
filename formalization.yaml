@@ -1,0 +1,78 @@
+version: v0.4
+project:
+  name: Affine incidence and reductions for the shape-dependent Jones gap
+  description: >-
+    Lean proof drafts for affine transport of planar line-incidence excess,
+    opacity and axial ellipsoids of a solid cone, homotheties of ellipsoid sections, and the second moment of
+    coordinate minors of a random two-frame. Three conditional results derive the qualitative fixed-body gap,
+    the unrestricted Jones lower bound and its matching cone upper bound
+    from explicitly stated geometric hypotheses.
+  authors: ["The-Anh Vu-Le", "OpenAI ChatGPT (Lean drafting)"]
+  responsible_maintainers: ["The-Anh Vu-Le (vltanh)"]
+  license: Apache-2.0
+repository:
+  role: substantive-development
+classification:
+  arxiv: [math.MG]
+  msc2020: ["52A38", "28A75", "52A40"]
+sources:
+  - title: A sharp shape-dependent Jones bound for opaque barriers
+    type: research manuscript
+    relationship: formalizes
+    location: https://github.com/vltanh/lean4-opaque-sets/blob/c7b7c92e9b11e26c79637dd8ab535b8a236c54c0/paper/sharp-jones-gap.md
+    note: Earlier manuscript in the same repository. Selected intermediate results and conditional forms of the two main implications are represented.
+  - title: Stability for barriers of n-dimensional convex bodies with surface area close to Jones' bound
+    authors: ["Markus Kiderlen"]
+    type: preprint
+    relationship: background
+    location: https://arxiv.org/abs/2605.13449v4
+  - title: A lower bound on opaque sets
+    authors: ["Akitoshi Kawamura", "Sonoko Moriyama", "Yota Otachi", "János Pach"]
+    type: article
+    relationship: background
+    location: https://doi.org/10.4230/LIPIcs.SoCG.2016.46
+  - title: Improving lower bound on opaque set for equilateral triangle
+    authors: ["Taisuke Izumi"]
+    type: article
+    relationship: background
+    location: https://arxiv.org/abs/1509.03846
+related_formalizations:
+  - id: https://github.com/truth-mines/planar-opaque-set-bounds/tree/e8b63244eae652bdfc34d297c5c00a1f73c2118e
+    relationship: independent
+    note: Tanaka treats particular planar targets. The project has no dependency on that development.
+status:
+  scope: >-
+    Eight compared statements. The qualitative fixed-body result assumes a positive planar width constant and ordinary rectifiable slicing. The all-dimensional lower bound assumes the
+    planar width estimate and section data. The matching-cone upper bound
+    assumes maximal-ellipsoid and graph measurements. Concrete subordinate
+    results and both reductions have uncompiled proof scripts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6 Astra Pro"]
+      framework: ChatGPT
+      tool_setup: Lean drafting, mathematical source review, and static declaration and dependency checks. Proofs use Lean and Mathlib.
+      prompting_notes: Prepare the first pull request to Palomar standard without compiling.
+      cost:
+        wall_time: "One interactive drafting session"
+        spend_usd: "Not tracked"
+        hardware: "Development workspace"
+fidelity:
+  divergences: >-
+    The unconditional manuscript statements are explicit propositions in Lean.
+    The compared sharp lower and matching upper results prove implications
+    with additional geometric inputs. The axial ellipsoid optimum ranges over
+    the axially symmetric class. The positive planar constant, the ambient
+    rectifiable coarea theorem and the actual John-ellipsoid and graph
+    measurements are unproved here. The manuscript's ball-specific bounds and
+    explicit planar appendix are outside the compared results.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: >-
+    AI-assisted mathematical and source-level review. The deliberate Challenge
+    holes are excluded from status.sorry_count. No Lean elaboration, kernel
+    replay, Palomar Comparator run or independent human sign-off.

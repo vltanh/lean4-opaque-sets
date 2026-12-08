@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OpaqueSets.Palomar.affine_incidence_excess",
+    "OpaqueSets.Palomar.lateral_surface_blocks",
+    "OpaqueSets.Palomar.optimal_axial_ellipsoid",
+    "OpaqueSets.Palomar.coordinate_minor_moment",
+    "OpaqueSets.Palomar.ellipsoid_section",
+    "OpaqueSets.Palomar.conditional_fixed_body_gap",
+    "OpaqueSets.Palomar.conditional_sharp_lower",
+    "OpaqueSets.Palomar.conditional_matching_cone"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

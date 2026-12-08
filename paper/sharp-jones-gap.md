@@ -1,10 +1,10 @@
 # A sharp shape-dependent Jones bound for opaque barriers
 
-Research proof draft, 8 December 2026. Not independently refereed or kernel-verified.
+Research proof draft, 8 December 2026. Not independently refereed or kernel-verified. The [Lean coverage table](../formalization.md) identifies the geometric inputs that remain to be formalized.
 
 ## Statement
 
-For a full-dimensional compact convex body K in R^n, n >= 2, a barrier B is a measurable countably (n-1)-rectifiable set meeting every affine line meeting K. It need not be connected or lie in K. Write S(K) = H^{n-1}(boundary K), b_n(K) = inf H^{n-1}(B), and Delta_n(K) = b_n(K) - S(K)/2. Let a_1 >= ... >= a_n > 0 be the semiaxes of the John ellipsoid E of K and let kappa_m be the volume of the unit m-ball (kappa_0 = 1).
+For a full-dimensional compact convex body K in R^n, n >= 2, a barrier B is a measurable countably (n-1)-rectifiable set meeting every affine line meeting K. It need not be connected or lie in K. Write S(K) = H^{n-1}(boundary K), b_n(K) = inf H^{n-1}(B), and Delta_n(K) = b_n(K) - S(K)/2. Throughout, Hausdorff measure has the Euclidean volume normalization: on each m-dimensional affine subspace it agrees with m-dimensional Lebesgue measure. Let a_1 >= ... >= a_n > 0 be the semiaxes of the John ellipsoid E of K and let kappa_m be the volume of the unit m-ball (kappa_0 = 1).
 
 **Theorem.** Set
 $$F(a)=\left(\prod_{i=1}^{n-2}a_i\right)\frac{a_n^2}{a_{n-1}}.$$
@@ -22,7 +22,9 @@ Translations preserve the deficit. Every nondegenerate triangle is an affine ima
 
 **Rectifiability convention.** Up to an H^1-null set N, a finite-length countably rectifiable set can be partitioned into measurable subsets of injective C^1 arcs [6]. Cover each subset in arclength parameters by closed intervals with arbitrarily small summable excess in length, and cover N by open disks with arbitrarily small total circumference. The resulting arcs and disk boundaries form a curve barrier, because any line through a point of a disk meets its circle. Its total curve length exceeds the original measure by arbitrarily little. The straight-barrier approximation [1, Lemma 4] then transfers all planar bounds to our convention. The reverse inequality between the two infima follows because curve barriers are countably rectifiable.
 
-**Uniformity.** Let C_* be a positive lower bound of Delta_2(Q) over D subset Q subset 2D, with D the unit disk. It exists without the appendix: this normalized convex class is compact in Hausdorff distance; if the Hausdorff distance is eta<1, the support functions give (1-eta)Q subset Q' subset (1+eta)Q. The barrier infimum and perimeter are both monotone and homogeneous, hence continuous here, and their difference has a positive minimum by the preceding strict planar gap. Appendix A supplies the explicit C_*=10^{-700}.
+If a finite list of segments is required, [1, Lemma 4] gives finitely many replacements per curve and initially a countable list for a countable curve family. Here is the extra compactness step for our compact target. Close the resulting segments, and choose positive radii $r_i$ with $6\sum_i r_i<\epsilon$. In coordinates parallel and perpendicular to segment $i$, enlarge its bounding interval by $r_i$ at each end and thicken it by $r_i$ in both perpendicular directions. The two end edges of this rectangle and the axial segment joining their midpoints form a connected set of length equal to the old length plus $6r_i$. Its convex hull is the rectangle, so it meets every line meeting that rectangle. Treat a singleton using any choice of axis. Every line hitting the old segment meets the interior of the rectangle. Lines meeting each such interior form an open set in line space. The lines meeting compact $K$ form a compact set: their oriented representatives form a closed subset of the circle of unit normals times a bounded closed offset interval. A finite subcover therefore selects finitely many three-segment sets forming a barrier, with summed length at most the length of the countable list plus $\epsilon$. This justifies the finite reduction in Appendix A.
+
+**Uniformity.** Let C_* be a positive lower bound of Delta_2(Q) over D subset Q subset 2D, with D the unit disk. It exists without the appendix: this normalized convex class is compact in Hausdorff distance; if the Hausdorff distance is eta<1, the support functions give (1-eta)Q subset Q' subset (1+eta)Q. For the barrier infimum, inclusion of bodies reverses inclusion of barrier classes; a positive dilation scales the infimum by its factor. Perimeter is monotone by the Cauchy width integral and has the same degree-one homogeneity. Thus each functional $f$ satisfies $(1-\eta)f(Q)\le f(Q')\le(1+\eta)f(Q)$ and is continuous on this class. The difference of barrier infimum and half-perimeter is continuous and attains a positive minimum by the preceding strict planar gap. Appendix A supplies the explicit C_*=10^{-700}.
 
 For any planar L with width w (minimum over directions), diameter d, and John semiaxes u>=v, John inclusion gives v>=w/4 and u<=d/2. Affine transport from the normalized John position yields
 $$\Delta_2(L)\ge C_*v^2/u\ge C_*w^2/(8d).$$
@@ -49,16 +51,24 @@ $$\lambda_n(\mathcal H^{n-1}(B)-S(K)/2)\ge
 \frac{C_*\kappa_{n-2}}{2n^2}F(a)\,\mathbb E_P j(P)^2.$$
 Cauchy-Binet says the sum of squares of all coordinate 2-minors of an orthonormal two-frame is one. Rotational symmetry gives E_P j(P)^2=1/binom(n,2). Set the pointwise estimate to zero when j=0. Since lambda_n<=1, this proves the asserted lower bound upon taking the infimum.
 
+### A shorter proof for the qualitative fixed-body question
+
+Any full-dimensional compact convex body admits radii $r,R>0$ and centers $c,o$ with $\overline B(c,r)\subseteq K\subseteq\overline B(o,R)$. The planar width estimate in Section 1 holds with some $C>0$ by compactness, independently of Appendix A. In the averaged coarea formula, take offsets relative to $c$. If the offset has norm at most $r/2$, the corresponding section contains a planar disk of radius $r/2$ around the projected center. Every point of that disk is within $r$ of $c$ by the triangle inequality. The section therefore has width at least $r$ and diameter at most $2R$. Its planar deficit is at least $Cr^2/(16R)$. Other regular nonempty sections have nonnegative deficit by Jones, and an empty section contributes nonnegative sliced barrier length. Integrating over the ball of offsets, then over plane directions, and using $0<\lambda_n\le1$ gives
+$$
+\Delta_n(K)\ \ge\ \operatorname{vol}_{n-2}\bigl(\overline B(0,r/2)\bigr)\,\frac{Cr^2}{16R}>0.
+$$
+In dimension two the offset ball has zero-dimensional volume one. This bound uses only the inner and outer radii of the fixed body. The preceding John-axis argument gives the sharper dependence on individual semiaxes for anisotropic bodies. The Lean draft proves the fixed-body implication under explicit planar and averaged coarea hypotheses. [Lean proof](../OpaqueSets/FixedBody.lean)
+
 ## 3. Matching cones
 
 Let C={(x,z) in R^{n-1} x R : 0<=z<=1, |x|+z<=1}. Uniqueness and rotational/reflection symmetry of the John ellipsoid give radial semiaxis r, vertical semiaxis h, center (0,d). The ellipsoid is contained in C iff d>=h and d+sqrt(r^2+h^2)<=1, by testing supporting half-spaces. For maximum volume d=h and r^2=1-2h, so maximize h(1-2h)^{(n-1)/2}. Its unique maximum occurs at h=1/(n+1), r=sqrt((n-1)/(n+1)).
 
 Stretch coordinate i<n by L_i=a_i/r and the last coordinate by H_0=a_n/h. Affine equivariance of the John ellipsoid gives exactly the prescribed axes. The lateral surface is the graph z=f(x)=H_0(1-|diag(L_i^{-1})x|) over the ellipsoidal base D_0. It is a barrier: a line in the base hyperplane meeting the base meets its rim; a transverse line meeting the cone has a chord with at least one lateral endpoint (including tangencies); a parallel line off the base meets only lateral boundary at chord endpoints. Thus the barrier works for all lines, not just almost all.
 
-The Lipschitz graph has |grad f|<=H_0/L_{n-1} almost everywhere. Half the difference between its area and that of the base equals its deficit. Using sqrt(1+v)-1<=v/2 for v>=0 gives
+The Lipschitz graph has |grad f|<=H_0/L_{n-1} almost everywhere. The graph and base meet only at their common rim, which has zero $(n-1)$-dimensional measure. Hence half the difference between the graph area and the base area is the excess of this particular barrier above $S(K)/2$. It gives an upper bound on the infimal deficit. Using sqrt(1+v)-1<=v/2 for v>=0 gives
 $$\Delta_n(K)\le \frac{\operatorname{vol}_{n-1}(D_0)H_0^2}{4L_{n-1}^2}
 =\frac{\kappa_{n-1}r^{3-n}}{4h^2}F(a).$$
-The lower and upper axis boxes with half-lengths a_i/sqrt(n) and n a_i enclose E and K, respectively: lower box subset E subset K subset nE subset upper box. Surface-area monotonicity for convex bodies gives S(K) comparable to prod_{i<n}a_i with dimension-only constants. Dividing proves the claimed relative order for prescribed semiaxes, including optimality of the quadratic exponent.
+The concentric axis boxes with half-lengths $a_i/\sqrt n$ and $n a_i$ satisfy lower box $\subset E\subset K\subset nE\subset$ upper box. Surface area of convex bodies is monotone by Cauchy's projection formula. For a box with half-lengths $s a_i$, its surface area is $2^n s^{n-1}\sum_i\prod_{k\ne i}a_k$. The sum lies between $\prod_{i<n}a_i$ and $n\prod_{i<n}a_i$ by the ordering of the axes. Thus $S(K)$ is comparable to $\prod_{i<n}a_i$ with dimension-only constants. Dividing proves the claimed relative order for prescribed semiaxes, including optimality of the quadratic exponent.
 
 ## 4. Ellipsoids and balls with better explicit constants
 

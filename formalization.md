@@ -1,14 +1,23 @@
-# Lean formalization status
+# Formalization and statement fidelity
 
-`OpaqueSets/Scalar.lean` contains uncompiled draft scalar lemmas only. No theorem about geometric barriers has been kernel-verified.
+The manuscript treats all measurable countably rectifiable barriers in dimensions at least two. The Lean declaration `SharpLowerClaim` states its quantitative lower bound, and `MatchingConeClaim` states the existence of a matching affine cone for every ordered list of positive John semiaxes. Both are definitions of propositions. Their proofs in the compared declarations have additional, explicit hypotheses. The paper's stronger conclusion therefore remains open in the Lean development.
 
-To formalize the main theorem faithfully, build the following dependencies:
+## Mathematical definitions
 
-1. Euclidean affine lines, all-line barrier predicate, measurable countably rectifiable sets and Hausdorff surface measure. Define the barrier infimum over this nonempty class (the boundary is a barrier).
-2. Planar line-space parameterization and Crofton/Cauchy formulas. Prove the nonnegative incidence excess identity and affine Jacobian, and import or formalize the strict planar gap for nontriangles and equilateral triangles.
-3. Hausdorff compactness of the normalized convex class and continuity of the barrier infimum. Quantitative appendix separately.
-4. Rectifiable coarea for projection onto a plane complement, Haar Grassmannian averaging, and almost-everywhere rectifiable slices.
-5. John ellipsoid, complementary-minor and Cauchy–Binet estimates, radial integrals and dimension-zero conventions.
-6. Cone and graph-area estimate, plus matching John axes and relative-order statement.
+`BlocksLines` quantifies over every point of the target and every nonzero line direction. `Rectifiable` uses measurability in the completion of normalized Hausdorff measure and coverage by countably many Lipschitz images of subsets of the correct Euclidean dimension up to a null remainder. `barrierInf` uses extended nonnegative reals so that an infinite competitor cannot turn into a zero-length one. A full body is compact and convex with nonempty interior. `JohnAxes` compares the inscribed ellipsoid to every translated invertible linear image of the unit ball by Euclidean volume. [Definitions](OpaqueSets/Geometry.lean)
 
-The present Lean file deliberately does not postulate the missing geometric facts as axioms or present the conditional scalar statements as proofs of the original theorem. A complete Lean project with a pinned mathlib revision is deferred until those definitions and dependencies are in place.
+## Lower bound
+
+- The slope-chart calculation transports actual line-incidence counts and integrates the stretch by two changes of variables. Recovering the Hausdorff-length deficit for arbitrary rectifiable barriers requires Crofton and Cauchy, and arbitrary orientations require the rotation argument. [Affine transport](OpaqueSets/AffineExcess.lean)
+- Continuity follows from homothetic support order, and compactness upgrades pointwise positivity to a uniform gap on a normalized class. The width–diameter implication gives the factor $1/8$. The normalized class of actual convex bodies is compact in the Hausdorff metric. The proof still needs the support-order properties for barrier length and perimeter, the strict planar inputs for the measurable rectifiable class, and the appendix's explicit normalized constant. [Normalized-body compactness](OpaqueSets/NormalizedBodies.lean) · [Uniform planar bound](OpaqueSets/Uniform.lean) · [Transfer between triangles](OpaqueSets/PlanarTriangles.lean)
+- The two-frame argument proves the second moment from orthonormality and symmetry of coordinate-pair moments. A direct orthogonal-projection argument gives the center and scaling factor of each ellipsoid section. The slicing reduction integrates a pointwise bound over offsets and directions, transfers all-line opacity to sections, and produces the exact coefficient. Instantiation still requires the ambient coarea identity, almost-everywhere section regularity, and the projected-ellipsoid inequalities and radial integral. [Ellipsoid sections](OpaqueSets/EllipsoidSection.lean) · [Minor moment](OpaqueSets/MinorMoment.lean) · [Section inequalities](OpaqueSets/Slicing.lean)
+- The qualitative fixed-body argument uses sections close to the center of an inscribed ball. Their widths and diameters are proved directly. Given any positive planar width constant and averaged rectifiable slicing, the result produces one positive gap for all competitors of the fixed body. It requires neither the sharp dimension-dependent coefficient nor data from its John ellipsoid. [Ball-section bounds](OpaqueSets/InnerSections.lean) · [Fixed-body proof](OpaqueSets/FixedBody.lean)
+- The infimum argument treats finite and infinite competitors separately. The main lower implication quantifies over every admissible competitor and produces one common bound. [Infimum](OpaqueSets/Infimum.lean) · [Main implications](OpaqueSets/Reduction.lean)
+
+## Matching cones
+
+The lateral surface meets every line meeting the solid cone. The proof establishes the exact containment conditions for axial ellipsoids and optimizes the product of their semiaxes. For the paper's matching upper bound the proof also integrates the pointwise square-root estimate for a graph and takes the infimum over competitors. John symmetry and affine equivariance, rectifiability, the graph-area identity, and the actual measurements of the prescribed-axis cone are still needed to construct the geometric data for every axis list. [Cone opacity](OpaqueSets/Cone.lean) · [Axial ellipsoid](OpaqueSets/ConeVolume.lean) · [Main implications](OpaqueSets/Reduction.lean)
+
+## Verification status
+
+The Challenge imports Mathlib alone. Its eight deliberate statement holes are confined to that file. The Solution imports the local proof development without importing the Challenge. The source-level checks compare declarations and definitions, inspect that import boundary, validate the YAML schema and pin the dependencies. They supply no elaboration or kernel evidence. The ball and ellipsoid corollaries and the explicit planar appendix are outside the compared results. This snapshot has received AI-assisted static review. No independent human review, Lean build, Comparator replay, or registry submission has taken place.
