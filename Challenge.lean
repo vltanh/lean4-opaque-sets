@@ -3,8 +3,9 @@ module
 public import Mathlib
 
 /-! Affine line incidence, a cone barrier, and the reductions used in the
-shape-dependent Jones-gap manuscript. The last two theorems have explicit
-geometric hypotheses. Their conclusions are the two unrestricted research targets. -/
+shape-dependent Jones-gap manuscript. The cone construction has no additional
+geometric assumptions. The qualitative and quantitative lower bounds use the
+planar and sectional hypotheses displayed in their statements. -/
 
 @[expose] public section
 
@@ -86,7 +87,7 @@ def SharpLowerClaim : Prop :=
       hmeasure (m+1) (frontier K) / 2 +
         ENNReal.ofReal (coefficient m (1 / 10^700) * shape a) ≤ barrierInf K
 
-/-- The unconditional UPPER target for every prescribed axis list. It appears as the conclusion of a conditional theorem below. -/
+/-- The unconditional UPPER target for every prescribed axis list. The construction below supplies its proof. -/
 def MatchingConeClaim : Prop :=
   ∀ m : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ a : Fin (m+2) → ℝ,
     Antitone a → (∀ i, 0 < a i) →
@@ -160,31 +161,9 @@ structure FixedBodyCoarea {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
   coarea : (∫ ω, (∫ y, sectionExcess K B (chart ω y)) ∂μ) =
     factor * ((hmeasure (m+1)).real B - (hmeasure (m+1)).real (frontier K) / 2)
 
-/-- Radial semiaxis of the model axial ellipsoid. -/
-noncomputable def modelR (m : ℕ) : ℝ := Real.sqrt (((m:ℝ)+1)/((m:ℝ)+3))
-
-/-- Vertical semiaxis of the model axial ellipsoid. -/
-noncomputable def modelH (m : ℕ) : ℝ := 1/((m:ℝ)+3)
-
-/-- The measured cone and the geometric identities used in the upper reduction. -/
-structure ConeData {m : ℕ} (a : Fin (m+2) → ℝ) where
-  T : (Space (m+1) × ℝ) ≃ₗ[ℝ] Space (m+2)
-  p : Space (m+2)
-  ν : Measure (Space (m+1))
-  finiteBase : IsFiniteMeasure ν
-  slope : Space (m+1) → ℝ
-  full : FullBody ((fun z => p + T z) '' unitSolidCone (Space (m+1)))
-  axes : JohnAxes ((fun z => p + T z) '' unitSolidCone (Space (m+1))) a
-  rect : Rectifiable (m+1) ((fun z => p + T z) '' unitConeLateral (Space (m+1)))
-  side_finite : hmeasure (m+1) ((fun z => p + T z) '' unitConeLateral (Space (m+1))) ≠ ∞
-  surface_finite : hmeasure (m+1) (frontier ((fun z => p + T z) '' unitSolidCone (Space (m+1)))) ≠ ∞
-  integrable : Integrable (fun x => Real.sqrt (1 + (slope x)^2)) ν
-  slope_bound : ∀ᵐ x ∂ν, (slope x)^2 ≤ ((shortest a / modelH m) / (penultimate a / modelR m))^2
-  base_mass : ν.real univ = unitVolume (m+1) * (longProduct a * penultimate a) / (modelR m)^(m+1)
-  side_area : (hmeasure (m+1)).real ((fun z => p + T z) '' unitConeLateral (Space (m+1))) =
-    ∫ x, Real.sqrt (1 + (slope x)^2) ∂ν
-  surface_area : (hmeasure (m+1)).real (frontier ((fun z => p + T z) '' unitSolidCone (Space (m+1)))) =
-    (hmeasure (m+1)).real ((fun z => p + T z) '' unitConeLateral (Space (m+1))) + ν.real univ
+/-- The planar barrier infimum less half the boundary length. -/
+noncomputable def planarJonesGap (K : Set (Space 2)) : ℝ :=
+  (barrierInf K).toReal - (hmeasure 1).real (frontier K) / 2
 
 /-- Euclidean line-space density in the slope chart. -/
 noncomputable def slopeWeight (m : ℝ) : ℝ := 1 / ((1 + m^2) * Real.sqrt (1 + m^2))
@@ -233,18 +212,24 @@ theorem optimal_axial_ellipsoid {E : Type*} [NormedAddCommGroup E] [NormedSpace 
         h*r^(k+1) ≤ b*R^(k+1) := by
   sorry
 
-/-- In an almost surely orthonormal random two-frame, equal mean squared coordinate minors have mean one over the binomial coefficient. -/
-theorem coordinate_minor_moment {Ω I : Type*} [MeasurableSpace Ω] [Fintype I]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (u v : Ω → I → ℝ)
-    (i₀ j₀ : I) (hpair : i₀ ≠ j₀)
-    (hframe : ∀ᵐ x ∂μ, (∑ i, (u x i)^2) = 1 ∧
-      (∑ i, (v x i)^2) = 1 ∧ (∑ i, u x i*v x i) = 0)
-    (hint : ∀ i j, Integrable (fun x => (u x i*v x j-u x j*v x i)^2) μ)
-    (hsym : ∀ i j a b : I, i ≠ j → a ≠ b →
-      (∫ x, (u x i*v x j-u x j*v x i)^2 ∂μ) =
-        ∫ x, (u x a*v x b-u x b*v x a)^2 ∂μ) :
-    ((Fintype.card I).choose 2 : ℝ) *
-      (∫ x, (u x i₀*v x j₀-u x j₀*v x i₀)^2 ∂μ) = 1 := by
+/-- There exists an orthogonally invariant probability on orthonormal two-frames, and each squared coordinate minor has mean one over the binomial coefficient. -/
+theorem coordinate_minor_moment (m : ℕ) :
+    ∃ μ : Measure ((Fin (m+2) → ℝ) × (Fin (m+2) → ℝ)), IsProbabilityMeasure μ ∧
+      (∀ R : Matrix.unitaryGroup (Fin (m+2)) ℝ,
+        MeasurePreserving (fun p : (Fin (m+2) → ℝ) × (Fin (m+2) → ℝ) =>
+          (R.val.mulVec p.1, R.val.mulVec p.2)) μ μ) ∧
+      (∀ᵐ p ∂μ, (∑ i, (p.1 i)^2) = 1 ∧ (∑ i, (p.2 i)^2) = 1 ∧
+        (∑ i, p.1 i*p.2 i) = 0) ∧
+      ∀ i j : Fin (m+2), i ≠ j →
+        (∫ p, (p.1 i*p.2 j-p.1 j*p.2 i)^2 ∂μ) = 1/((m+2).choose 2 : ℝ) := by
+  sorry
+
+/-- If open regions cover a barrier of a compact target and each has its own barrier, finitely many of these local barriers already block every target line. -/
+theorem finite_line_cover {d : ℕ} {ι : Type*} {K B : Set (Space d)}
+    (hK : IsCompact K) (hb : BlocksLines K B) (U F : ι → Set (Space d))
+    (ho : ∀ i, IsOpen (U i)) (hcover : B ⊆ ⋃ i, U i)
+    (hlocal : ∀ i, BlocksLines (U i) (F i)) :
+    ∃ I : Finset ι, BlocksLines K (⋃ i ∈ I, F i) := by
   sorry
 
 /-- An affine section of an ellipsoid is a translate of a homothetic central section. The formula includes tangency. -/
@@ -256,11 +241,17 @@ theorem ellipsoid_section {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
         (fun v : E => Real.sqrt (1-‖T c‖^2) • v) '' {v : E | v ∈ P ∧ ‖T v‖ ≤ 1}) := by
   sorry
 
-/-- For every full-dimensional compact convex body, a positive planar width bound and averaged rectifiable slicing give a common positive gap for the infimum over all barriers. -/
+/-- Every nonempty compact convex set in dimension at least two has rectifiable boundary of finite surface measure. -/
+theorem convex_boundary {m : ℕ} {K : Set (Space (m+2))}
+    (hK : IsCompact K) (hN : K.Nonempty) (hC : Convex ℝ K) :
+    Rectifiable (m+1) (frontier K) ∧ hmeasure (m+1) (frontier K) ≠ ∞ := by
+  sorry
+
+/-- Pointwise planar strictness and the stated averaged section formula give a common positive gap for all barriers of a fixed full-dimensional compact convex body. -/
 theorem conditional_fixed_body_gap {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {K : Set (Space (m+2))}
-    (hK : FullBody K) (hS : hmeasure (m+1) (frontier K) ≠ ⊤)
-    {C : ℝ} (hC : 0 < C) (hplanar : PlanarWidthEstimate C)
+    (hK : FullBody K)
+    (hstrict : ∀ L : Set (Space 2), FullBody L → 0 < planarJonesGap L)
     (hcharts : ∀ c : Space (m+2), ∃ chart : Ω → Space m → PlaneChart m,
       (∀ ω y, dist (chart ω y 0) c ≤ ‖y‖) ∧
       ∀ B : Set (Space (m+2)), Rectifiable (m+1) B → BlocksLines K B →
@@ -269,20 +260,16 @@ theorem conditional_fixed_body_gap {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
       hmeasure (m+1) (frontier K) / 2 + ENNReal.ofReal g ≤ barrierInf K := by
   sorry
 
-/-- The planar width estimate and the listed section data for each finite competitor imply the paper’s quantitative unrestricted lower bound. -/
+/-- The planar width estimate and section data for each finite competitor imply the quantitative unrestricted lower bound. -/
 theorem conditional_sharp_lower (Ω : ℕ → Type*) [∀ m, MeasurableSpace (Ω m)]
     (μ : ∀ m, Measure (Ω m)) (hplane : PlanarWidthEstimate (1 / 10^700))
-    (hsurf : ∀ (m : ℕ) (K : Set (Space (m+2))), FullBody K →
-      hmeasure (m+1) (frontier K) ≠ ∞)
     (hsections : ∀ (m : ℕ) (K B : Set (Space (m+2))) (a : Fin (m+2) → ℝ),
       FullBody K → JohnAxes K a → Rectifiable (m+1) B → BlocksLines K B →
       hmeasure (m+1) B ≠ ∞ → Nonempty (SliceData (Ω m) (μ m) K B a)) : SharpLowerClaim := by
   sorry
 
-/-- The listed ellipsoid and graph measurements for each prescribed axis list imply the matching upper bound. -/
-theorem conditional_matching_cone
-    (hex : ∀ (m : ℕ) (a : Fin (m+2) → ℝ), Antitone a → (∀ i, 0 < a i) →
-      Nonempty (ConeData a)) : MatchingConeClaim := by
+/-- For every positive ordered list of axes, an actual full-dimensional cone with those John semiaxes attains the asserted order of upper excess. -/
+theorem matching_cone : MatchingConeClaim := by
   sorry
 
 end Palomar

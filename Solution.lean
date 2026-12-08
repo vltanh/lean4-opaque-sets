@@ -8,6 +8,20 @@ public import OpaqueSets.EllipsoidSection
 public import OpaqueSets.PlanarTriangles
 public import OpaqueSets.FixedBody
 public import OpaqueSets.NormalizedBodies
+public import OpaqueSets.SharpUpper
+public import OpaqueSets.ConvexSurface
+public import OpaqueSets.CoareaFlat
+public import OpaqueSets.CoareaNull
+public import OpaqueSets.CoareaPlane
+public import OpaqueSets.RadialProfile
+public import OpaqueSets.HaarLower
+public import OpaqueSets.CoareaImmersion
+public import OpaqueSets.CoareaSingular
+public import OpaqueSets.CoareaTransverse
+public import OpaqueSets.FiniteLineCover
+public import OpaqueSets.InnerPolytopes
+public import OpaqueSets.PrismBarrier
+public import OpaqueSets.PlanarCrofton
 
 public section
 
@@ -39,19 +53,25 @@ theorem optimal_axial_ellipsoid {E : Type*} [NormedAddCommGroup E] [NormedSpace 
         h*r^(k+1) ≤ b*R^(k+1) := by
   exact inscribed_cone_axis_product e he k
 
-/-- In an almost surely orthonormal random two-frame, equal mean squared coordinate minors have mean one over the binomial coefficient. -/
-theorem coordinate_minor_moment {Ω I : Type*} [MeasurableSpace Ω] [Fintype I]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (u v : Ω → I → ℝ)
-    (i₀ j₀ : I) (hpair : i₀ ≠ j₀)
-    (hframe : ∀ᵐ x ∂μ, (∑ i, (u x i)^2) = 1 ∧
-      (∑ i, (v x i)^2) = 1 ∧ (∑ i, u x i*v x i) = 0)
-    (hint : ∀ i j, Integrable (fun x => (u x i*v x j-u x j*v x i)^2) μ)
-    (hsym : ∀ i j a b : I, i ≠ j → a ≠ b →
-      (∫ x, (u x i*v x j-u x j*v x i)^2 ∂μ) =
-        ∫ x, (u x a*v x b-u x b*v x a)^2 ∂μ) :
-    ((Fintype.card I).choose 2 : ℝ) *
-      (∫ x, (u x i₀*v x j₀-u x j₀*v x i₀)^2 ∂μ) = 1 := by
-  exact frame_minor_second_moment μ u v i₀ j₀ hpair hframe hint hsym
+/-- There exists an orthogonally invariant probability on orthonormal two-frames, and each squared coordinate minor has mean one over the binomial coefficient. -/
+theorem coordinate_minor_moment (m : ℕ) :
+    ∃ μ : Measure ((Fin (m+2) → ℝ) × (Fin (m+2) → ℝ)), IsProbabilityMeasure μ ∧
+      (∀ R : Matrix.unitaryGroup (Fin (m+2)) ℝ,
+        MeasurePreserving (fun p : (Fin (m+2) → ℝ) × (Fin (m+2) → ℝ) =>
+          (R.val.mulVec p.1, R.val.mulVec p.2)) μ μ) ∧
+      (∀ᵐ p ∂μ, (∑ i, (p.1 i)^2) = 1 ∧ (∑ i, (p.2 i)^2) = 1 ∧
+        (∑ i, p.1 i*p.2 i) = 0) ∧
+      ∀ i j : Fin (m+2), i ≠ j →
+        (∫ p, (p.1 i*p.2 j-p.1 j*p.2 i)^2 ∂μ) = 1/((m+2).choose 2 : ℝ) := by
+  exact exists_invariant_frame_law m
+
+/-- If open regions cover a barrier of a compact target and each has its own barrier, finitely many of these local barriers already block every target line. -/
+theorem finite_line_cover {d : ℕ} {ι : Type*} {K B : Set (Space d)}
+    (hK : IsCompact K) (hb : BlocksLines K B) (U F : ι → Set (Space d))
+    (ho : ∀ i, IsOpen (U i)) (hcover : B ⊆ ⋃ i, U i)
+    (hlocal : ∀ i, BlocksLines (U i) (F i)) :
+    ∃ I : Finset ι, BlocksLines K (⋃ i ∈ I, F i) := by
+  exact finite_local_barriers hK hb U F ho hcover hlocal
 
 /-- An affine section of an ellipsoid is a translate of a homothetic central section. The formula includes tangency. -/
 theorem ellipsoid_section {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -62,34 +82,36 @@ theorem ellipsoid_section {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
         (fun v : E => Real.sqrt (1-‖T c‖^2) • v) '' {v : E | v ∈ P ∧ ‖T v‖ ≤ 1}) := by
   exact ellipsoid_section_homothety T P y
 
-/-- For every full-dimensional compact convex body, a positive planar width bound and averaged rectifiable slicing give a common positive gap for the infimum over all barriers. -/
+/-- Every nonempty compact convex set in dimension at least two has rectifiable boundary of finite surface measure. -/
+theorem convex_boundary {m : ℕ} {K : Set (Space (m+2))}
+    (hK : IsCompact K) (hN : K.Nonempty) (hC : Convex ℝ K) :
+    Rectifiable (m+1) (frontier K) ∧ hmeasure (m+1) (frontier K) ≠ ∞ := by
+  exact compact_convex_frontier_measure hK hN hC
+
+/-- Pointwise planar strictness and the stated averaged section formula give a common positive gap for all barriers of a fixed full-dimensional compact convex body. -/
 theorem conditional_fixed_body_gap {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] {K : Set (Space (m+2))}
-    (hK : FullBody K) (hS : hmeasure (m+1) (frontier K) ≠ ⊤)
-    {C : ℝ} (hC : 0 < C) (hplanar : PlanarWidthEstimate C)
+    (hK : FullBody K)
+    (hstrict : ∀ L : Set (Space 2), FullBody L → 0 < planarJonesGap L)
     (hcharts : ∀ c : Space (m+2), ∃ chart : Ω → Space m → PlaneChart m,
       (∀ ω y, dist (chart ω y 0) c ≤ ‖y‖) ∧
       ∀ B : Set (Space (m+2)), Rectifiable (m+1) B → BlocksLines K B →
         hmeasure (m+1) B ≠ ⊤ → Nonempty (FixedBodyCoarea μ chart K B)) :
     ∃ g : ℝ, 0 < g ∧
       hmeasure (m+1) (frontier K) / 2 + ENNReal.ofReal g ≤ barrierInf K := by
-  exact fullBody_exists_gap_of_planar_and_coarea μ hK hS hC hplanar hcharts
+  exact fixedBodyGap_of_strict_planar_slices μ hK hstrict hcharts
 
-/-- The planar width estimate and the listed section data for each finite competitor imply the paper’s quantitative unrestricted lower bound. -/
+/-- The planar width estimate and section data for each finite competitor imply the quantitative unrestricted lower bound. -/
 theorem conditional_sharp_lower (Ω : ℕ → Type*) [∀ m, MeasurableSpace (Ω m)]
     (μ : ∀ m, Measure (Ω m)) (hplane : PlanarWidthEstimate (1 / 10^700))
-    (hsurf : ∀ (m : ℕ) (K : Set (Space (m+2))), FullBody K →
-      hmeasure (m+1) (frontier K) ≠ ∞)
     (hsections : ∀ (m : ℕ) (K B : Set (Space (m+2))) (a : Fin (m+2) → ℝ),
       FullBody K → JohnAxes K a → Rectifiable (m+1) B → BlocksLines K B →
       hmeasure (m+1) B ≠ ∞ → Nonempty (SliceData (Ω m) (μ m) K B a)) : SharpLowerClaim := by
-  exact sharpLower_of_planar_and_slices Ω μ hplane hsurf hsections
+  exact sharpLower_of_planar_and_sections Ω μ hplane hsections
 
-/-- The listed ellipsoid and graph measurements for each prescribed axis list imply the matching upper bound. -/
-theorem conditional_matching_cone
-    (hex : ∀ (m : ℕ) (a : Fin (m+2) → ℝ), Antitone a → (∀ i, 0 < a i) →
-      Nonempty (ConeData a)) : MatchingConeClaim := by
-  exact matchingCone_of_area_data hex
+/-- For every positive ordered list of axes, an actual full-dimensional cone with those John semiaxes attains the asserted order of upper excess. -/
+theorem matching_cone : MatchingConeClaim := by
+  exact matchingCone_unconditional
 
 end Palomar
 

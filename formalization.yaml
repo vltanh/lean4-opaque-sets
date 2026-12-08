@@ -1,12 +1,11 @@
 version: v0.4
 project:
-  name: Affine incidence and reductions for the shape-dependent Jones gap
+  name: Prescribed-axis cone barriers and reductions for the shape-dependent Jones gap
   description: >-
-    Lean proof drafts for affine transport of planar line-incidence excess,
-    opacity and axial ellipsoids of a solid cone, homotheties of ellipsoid sections, and the second moment of
-    coordinate minors of a random two-frame. Three conditional results derive the qualitative fixed-body gap,
-    the unrestricted Jones lower bound and its matching cone upper bound
-    from explicitly stated geometric hypotheses.
+    A cone barrier for each prescribed list of John semiaxes with a uniform quadratic
+    upper excess. Supporting proofs cover maximality among all inscribed ellipsoids,
+    finite convex boundary measure, finite line covers, planar continuity and Haar frame moments.
+    Two conditional lower bounds cover qualitative strictness and sharp axis dependence.
   authors: ["The-Anh Vu-Le", "OpenAI ChatGPT (Lean drafting)"]
   responsible_maintainers: ["The-Anh Vu-Le (vltanh)"]
   license: Apache-2.0
@@ -20,7 +19,7 @@ sources:
     type: research manuscript
     relationship: formalizes
     location: https://github.com/vltanh/lean4-opaque-sets/blob/c7b7c92e9b11e26c79637dd8ab535b8a236c54c0/paper/sharp-jones-gap.md
-    note: Earlier manuscript in the same repository. Selected intermediate results and conditional forms of the two main implications are represented.
+    note: Earlier manuscript in the same repository. The cone upper bound and conditional forms of the lower bounds are represented.
   - title: Stability for barriers of n-dimensional convex bodies with surface area close to Jones' bound
     authors: ["Markus Kiderlen"]
     type: preprint
@@ -42,10 +41,10 @@ related_formalizations:
     note: Tanaka treats particular planar targets. The project has no dependency on that development.
 status:
   scope: >-
-    Eight compared statements. The qualitative fixed-body result assumes a positive planar width constant and ordinary rectifiable slicing. The all-dimensional lower bound assumes the
-    planar width estimate and section data. The matching-cone upper bound
-    assumes maximal-ellipsoid and graph measurements. Concrete subordinate
-    results and both reductions have uncompiled proof scripts.
+    Ten compared statements. The prescribed-axis cone upper bound has no additional
+    geometric assumptions. The qualitative lower result needs pointwise planar
+    strictness and averaged rectifiable slicing. The quantitative lower result needs
+    the planar width estimate and section data. The proof scripts are uncompiled.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -62,13 +61,12 @@ automation:
         hardware: "Development workspace"
 fidelity:
   divergences: >-
-    The unconditional manuscript statements are explicit propositions in Lean.
-    The compared sharp lower and matching upper results prove implications
-    with additional geometric inputs. The axial ellipsoid optimum ranges over
-    the axially symmetric class. The positive planar constant, the ambient
-    rectifiable coarea theorem and the actual John-ellipsoid and graph
-    measurements are unproved here. The manuscript's ball-specific bounds and
-    explicit planar appendix are outside the compared results.
+    The cone proof uses a larger dimension-only coefficient than the manuscript's
+    graph-area formula. The lower implications require the planar strictness or width
+    bound and section data. The averaged coarea equality for general rectifiable
+    hypersurfaces and the explicit planar appendix remain unformalized. The ball-specific
+    numerical results lie outside the compared declarations. The finite-face approximation
+    for arbitrary rectifiable barriers is proved in the accompanying manuscript.
 review:
   status: self-assessed
   reviewers: []

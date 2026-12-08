@@ -6,10 +6,12 @@
     "OpaqueSets.Palomar.lateral_surface_blocks",
     "OpaqueSets.Palomar.optimal_axial_ellipsoid",
     "OpaqueSets.Palomar.coordinate_minor_moment",
+    "OpaqueSets.Palomar.finite_line_cover",
     "OpaqueSets.Palomar.ellipsoid_section",
+    "OpaqueSets.Palomar.convex_boundary",
     "OpaqueSets.Palomar.conditional_fixed_body_gap",
     "OpaqueSets.Palomar.conditional_sharp_lower",
-    "OpaqueSets.Palomar.conditional_matching_cone"
+    "OpaqueSets.Palomar.matching_cone"
   ],
   "permitted_axioms": [
     "propext",

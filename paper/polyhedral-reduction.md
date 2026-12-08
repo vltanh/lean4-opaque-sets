@@ -1,0 +1,38 @@
+# Reduction of all-line barriers to finitely many flat faces
+
+Write $k=n-1\ge1$. All measures below use the Euclidean normalization. A barrier for $K$ meets **every** affine line meeting $K$. For a finite family of closed $k$-dimensional rectangular faces, its cost means the sum of their $k$-areas, so overlapping faces are charged with multiplicity.
+
+**Theorem.** Let $K\subset\mathbb R^n$ be compact and $B$ a countably $k$-rectifiable, $\mathcal H^k$-measurable barrier with finite measure. For each $\epsilon>0$ there is a finite family of flat rectangular faces whose union is a barrier for $K$ and whose cost is at most $\mathcal H^k(B)+\epsilon$. Consequently the infimum of these finite-family costs equals the unrestricted barrier infimum.
+
+### Proof of the approximation
+
+Put $H=\mathcal H^k(B)$ and choose $0<\eta<1$. The $C^1$ characterization of countable rectifiability puts $B$, up to a Hausdorff-null set $N$, on countably many embedded $C^1$ hypersurfaces. In coordinates along the tangent plane at any given point, such a surface is locally the graph of a $C^1$ function with derivative zero at that point. Shrink to a ball in its parameter plane on which the derivative norm is at most $\eta$. Its restriction there is $\eta$-Lipschitz. Second countability gives a countable cover by such patches. After passing to a Borel core of $B$ of full measure and assigning each point to the first patch containing it, write the resulting part as a disjoint union of Borel sets $B_j$. Put $D_j=\operatorname{proj}_j B_j$ in its patch coordinates. In a graph chart the projection is a homeomorphism to the parameter domain, so $D_j$ is Borel. Each projection is a contraction, hence
+$$\sum_j |D_j|\le\sum_j\mathcal H^k(B_j)\le H.$$
+This is the only area comparison needed for the graph pieces. [Mattila, *Rectifiability: a survey*, §5.1, alternatives (3)–(4) after Definition 5.2](https://arxiv.org/abs/2112.00540)
+
+Fix $\delta>0$. Cover each $D_j$ by countably many closed coordinate cubes $Q$ of sides $s>0$ whose total $k$-volume is at most $|D_j|+\delta 2^{-j-1}$, numbering from zero. For example, take a dyadic decomposition of an open superset of almost minimal volume and close each cube. Discard cubes missing $D_j$. Pick $x_Q\in Q\cap D_j$ and let $z_Q$ be its graph height. Over $Q$, the heights of points in $B_j$ differ from $z_Q$ by at most $\sqrt{k}\eta s$. Center a rectangular prism at height $z_Q$ with base the concentric enlargement of $Q$ by $1+\eta$, and half-height $(1+\sqrt{k})\eta s$. Every graph point over $Q$ lies strictly inside this prism, including points over the edges of $Q$.
+
+Retain the top face and all $2k$ vertical faces of the prism. Every line through the prism meets their union. For a line with nonzero vertical component, follow the direction of increasing height until its last point in the prism. That point is on the top or a vertical face, including when the chord is a singleton. For a horizontal line follow it to a side of the base. The retained area is
+$$ s^k C_k(\eta),\qquad C_k(\eta)=(1+\eta)^k+4k(1+\sqrt{k})\eta(1+\eta)^{k-1}.$$
+In particular $C_k(\eta)\to1$ as $\eta\downarrow0$.
+
+Cover $N$ by open cubes in ambient dimension $n$ whose sum of side lengths to the $k$th power is below $\delta/(2n)$. Such covers follow from $\mathcal H^k(N)=0$ by putting each positive-diameter covering set strictly inside a cube of side at most three times its diameter and assigning arbitrarily small cubes to singleton sets. Retain all faces of the closures of these cubes, at total area below $\delta$. Each such boundary blocks every line through its open cube.
+
+To obtain finitely many boxes, work on the compact space $K\times S^{n-1}$. For each of the preceding open box interiors $U$, the pairs $(x,u)$ for which $x+\mathbb Ru$ meets $U$ form a relatively open set, being the union over $t\in\mathbb R$ of the inverse images of $U$ under $(x,u)\mapsto x+tu$. These open sets cover $K\times S^{n-1}$ because $B$ blocks every line and all of $B$ lies in the union of the interiors. A finite subcover selects the required prisms and cubes. The cost of their retained faces is at most $C_k(\eta)(H+\delta)+\delta$. Choose $\eta$ and then $\delta$ so this is at most $H+\epsilon$. Conversely every finite face union is measurable and rectifiable, and its measure is at most its summed cost. Taking the two infima proves the claim. The number, positions and orientations of the faces may depend on the barrier and the tolerance.
+
+### Passing the sharp lower estimate from polytopes to an arbitrary convex body
+
+Let $K$ be a full-dimensional compact convex body. Center its John ellipsoid $E$ at zero, so $E\subset K\subset nE$. For $0<d<1$ choose a polytope $P_d$ with $(1-d)K\subset P_d\subset K$. Indeed, if $r$ is a centered inradius, take the convex hull of a finite $dr$-net of points of $K$. Its support function is at least $h_K-dr\ge(1-d)h_K$ in every unit direction. Convex surface-area monotonicity and scaling yield $S(P_d)\ge(1-d)^{n-1}S(K)$.
+
+Apply the approximation theorem to a finite-area barrier $B$ of $K$, obtaining a finite family of faces $B_i$ of total area $M\le\mathcal H^{n-1}(B)+\epsilon$. Their union blocks $P_d$. For a fixed two-plane $V$, decompose space into parallel planes $V+y$. A face in a hyperplane with unit normal $\nu$ satisfies the flat slicing identity
+$$
+\int_{V^\perp}\mathcal H^1(B_i\cap(V+y))\,dy
+  = |\operatorname{proj}_V\nu|\,\mathcal H^{n-1}(B_i).
+$$
+For a transverse face, split its hyperplane orthogonally into the one-dimensional kernel and its orthogonal complement. Fubini on the kernel lines and an ordinary linear change of variables on the complement give this identity. The determinant factor is $\sqrt{\det(I-v\otimes v)}$ with $v=\operatorname{proj}_{V^\perp}\nu$. In the deficient case the image of the hyperplane in $V^\perp$ has measure zero and the factor is zero. In dimension two the identity reduces to measuring the face itself. The same formula applies to each facet of $P_d$. For each fixed transverse direction the intersection of a rectangular face with a section plane is a closed segment, a single point, or empty. Thus this argument only uses the planar width–diameter estimate for finite segment barriers of convex polygons. For almost every plane direction and offset hitting its interior, the facet sections form the boundary of the polygonal section and overlap only at finitely many endpoints. Indeed every ridge is contained in an $(n-2)$-flat, on which the offset projection is invertible for almost every direction. Tangent offsets form a null set. On the barrier side the sum of the section lengths is at least the length of their union, which still blocks every line meeting the polygonal section.
+
+Average the finitely many identities over directions. Each face receives the same factor $\lambda_n=\mathbb E_V|\operatorname{proj}_V\nu|\in(0,1]$ by rotation invariance. Use the planar width–diameter bound on the polygonal sections. The lower estimate in §2 of the main proof uses the ellipsoid $(1-d)E\subset P_d$ for its width and projected volume, and $P_d\subset nE$ for its diameter. Relative to the calculation for $E$, squared width contributes $(1-d)^2$, projected $(n-2)$-volume contributes $(1-d)^{n-2}$, and the diameter estimate is identical. The same minor moment therefore yields
+$$
+\mathcal H^{n-1}(B)+\epsilon\ \ge M\ \ge\ \tfrac12(1-d)^{n-1}S(K)+c_n(1-d)^nF(a).
+$$
+Let $d\downarrow0$, then $\epsilon\downarrow0$, and take the infimum over barriers. This proves the unrestricted lower bound from the planar estimate using only flat slicing. For infinite-measure competitors the inequality holds immediately. [Planar estimate, projection geometry and constants](sharp-jones-gap.md)
