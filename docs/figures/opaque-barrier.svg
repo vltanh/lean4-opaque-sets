@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="638" height="284" viewBox="0 0 638 284" role="img" aria-labelledby="title description">
+  <title id="title">An opaque barrier for a triangle</title>
+  <desc id="description">The orange sloping sides form a barrier for the blue triangle. A horizontal line, a diagonal line, and a line along the base all meet the barrier at the marked points.</desc>
+
+  <rect width="638" height="284" rx="12" fill="#f7f9fc"/>
+  <path d="M164 222 319 52 474 222Z" fill="#deebf9"/>
+
+  <g fill="none" stroke="#65758a" stroke-width="1.6" stroke-dasharray="7 5">
+    <path d="M110 134H528"/>
+    <path d="M248 258 438 35"/>
+    <path d="M110 222H528"/>
+  </g>
+
+  <path d="M164 222 319 52 474 222" fill="none" stroke="#ad441f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#ad441f" stroke="#f7f9fc" stroke-width="2">
+    <circle cx="164" cy="222" r="5"/>
+    <circle cx="474" cy="222" r="5"/>
+    <circle cx="244.235" cy="134" r="5"/>
+    <circle cx="393.765" cy="134" r="5"/>
+    <circle cx="373.028" cy="111.257" r="5"/>
+  </g>
+
+  <g fill="none" stroke="#65758a" stroke-width="1.25">
+    <path d="M224 76H248L266 105"/>
+    <path d="M493 123V134"/>
+    <path d="M493 222V238"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="21" font-weight="600" fill="#26394c">
+    <text x="143" y="82" fill="#903919">Barrier</text>
+    <text x="230" y="184">Shape</text>
+    <text x="493" y="115" text-anchor="middle">Sight line</text>
+    <text x="493" y="260" text-anchor="middle">Line along the base</text>
+  </g>
+</svg>
