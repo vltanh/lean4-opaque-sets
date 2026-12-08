@@ -11,6 +11,10 @@
     "OpaqueSets.Palomar.convex_boundary",
     "OpaqueSets.Palomar.conditional_fixed_body_gap",
     "OpaqueSets.Palomar.conditional_sharp_lower",
+    "OpaqueSets.Palomar.finite_rectangular_approximation",
+    "OpaqueSets.Palomar.finite_rectangle_infimum",
+    "OpaqueSets.Palomar.unit_equilateral_bound",
+    "OpaqueSets.Palomar.sharp_lower_from_planar_width",
     "OpaqueSets.Palomar.matching_cone"
   ],
   "permitted_axioms": [

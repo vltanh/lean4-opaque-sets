@@ -538,4 +538,34 @@ theorem crofton_finite_segments_unrestricted {ι : Type*} (s : Finset ι) (a b :
   · simp [h]
   · rw [h, ← segment_same (𝕜 := ℝ) x,hmeasure_segment,edist_self]
 
+/-- A finite segment union admits a finite edge representation whose sum of
+endpoint distances is precisely its Hausdorff measure, including when input
+segments coincide or overlap. -/
+theorem exists_measure_exact_segment_family {ι : Type*} (s : Finset ι) (a b : ι → Space 2) :
+    ∃ u : Finset (Space 2 × Space 2),
+      (⋃ i ∈ s, segment ℝ (a i) (b i)) = (⋃ q ∈ u, segment ℝ q.1 q.2) ∧
+      hmeasure 1 (⋃ i ∈ s, segment ℝ (a i) (b i)) = ∑ q ∈ u, edist q.1 q.2 := by
+  classical
+  let P (i : ι) : SegmentPair := (a i,b i)
+  obtain ⟨u,hu,he⟩ := reduce_pieces (s.image P)
+  have hU : (⋃ i ∈ s, segment ℝ (a i) (b i)) = ⋃ q ∈ u, piece q := by
+    rw [← he]
+    ext x
+    simp only [Set.mem_iUnion, Finset.mem_image]
+    constructor
+    · rintro ⟨i,hi,hx⟩
+      exact ⟨P i,⟨i,hi,rfl⟩,hx⟩
+    · rintro ⟨_,⟨i,hi,rfl⟩,hx⟩
+      exact ⟨i,hi,hx⟩
+  have hdis : (u : Set SegmentPair).Pairwise (fun i j => AEDisjoint (hmeasure 1) (piece i) (piece j)) := by
+    intro i hi j hj hij
+    change hmeasure 1 (piece i ∩ piece j) = 0
+    rcases (hu hi hj hij).eq_empty_or_singleton with h|⟨x,h⟩
+    · simp [h]
+    · rw [h, ← segment_same (𝕜 := ℝ) x, hmeasure_segment, edist_self]
+  refine ⟨u,hU,?_⟩
+  rw [hU, measure_biUnion_finset₀ hdis
+    (fun q _ => (segment_compact q.1 q.2).isClosed.measurableSet.nullMeasurableSet)]
+  exact Finset.sum_congr rfl (fun q _ => hmeasure_segment q.1 q.2)
+
 end OpaqueSets

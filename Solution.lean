@@ -23,6 +23,9 @@ public import OpaqueSets.FiniteLineCover
 public import OpaqueSets.InnerPolytopes
 public import OpaqueSets.PrismBarrier
 public import OpaqueSets.PlanarCrofton
+public import OpaqueSets.EquilateralInfimum
+public import OpaqueSets.PolytopeLimit
+public import OpaqueSets.PlanarExtreme
 
 public section
 
@@ -109,6 +112,31 @@ theorem conditional_sharp_lower (Ω : ℕ → Type*) [∀ m, MeasurableSpace (Ω
       FullBody K → JohnAxes K a → Rectifiable (m+1) B → BlocksLines K B →
       hmeasure (m+1) B ≠ ∞ → Nonempty (SliceData (Ω m) (μ m) K B a)) : SharpLowerClaim := by
   exact sharpLower_of_planar_and_sections Ω μ hplane hsections
+
+/-- Any rectifiable barrier strictly below a cost ceiling admits a finite rectangular all-line competitor below that same ceiling. -/
+theorem finite_rectangular_approximation {m : ℕ} {K B : Set (Space (m+2))}
+    (hK : IsCompact K) (hB : Rectifiable (m+1) B) (hblock : BlocksLines K B)
+    {b : ℝ≥0∞} (hb : hmeasure (m+1) B < b) :
+    ∃ (ι : Type) (_ : Fintype ι) (F : ι → Set (Space (m+2))), BlocksLines K (⋃ i, F i) ∧
+      (∀ i, ∃ (f : Space (m+1) → Space (m+2)) (w : Fin (m+1) → ℝ),
+        Isometry f ∧ F i = f '' coordinateRectangle w) ∧ (∑ i, hmeasure (m+1) (F i)) < b := by
+  exact finite_rectangular_barrier_below hK hB hblock hb
+
+/-- For compact targets the infimum of summed finite rectangular costs equals the unrestricted Hausdorff barrier infimum. -/
+theorem finite_rectangle_infimum {m : ℕ} {K : Set (Space (m+2))}
+    (hK : IsCompact K) : rectangleInf K = barrierInf K := by
+  exact rectangleInf_eq_barrierInf hK
+
+/-- The unrestricted Hausdorff barrier infimum of the unit equilateral triangle is at least 1.500166. -/
+theorem unit_equilateral_bound :
+    ENNReal.ofReal (3/2 + 166/10^6) ≤ barrierInf (convexHull ℝ
+      ({WithLp.toLp 2 ![0,0], WithLp.toLp 2 ![1,0],
+        WithLp.toLp 2 ![1/2,Real.sqrt 3/2]} : Set (Space 2))) := by
+  exact unit_equilateral_length_lower
+
+/-- One planar width estimate implies the quantitative lower bound in every dimension. -/
+theorem sharp_lower_from_planar_width (hplane : PlanarWidthEstimate (1 / 10^700)) : SharpLowerClaim := by
+  exact sharpLower_of_planarWidth hplane
 
 /-- For every positive ordered list of axes, an actual full-dimensional cone with those John semiaxes attains the asserted order of upper excess. -/
 theorem matching_cone : MatchingConeClaim := by

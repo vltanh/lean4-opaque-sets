@@ -183,6 +183,18 @@ noncomputable def incidenceExcess (K B : Set (ℝ × ℝ)) (m b : ℝ) : ℝ≥0
   classical
   exact ((B ∩ slopeLine m b).encard : ℝ≥0∞) - (if (K ∩ slopeLine m b).Nonempty then 1 else 0)
 
+/-- Closed coordinate rectangle with the supplied half-widths. -/
+def coordinateRectangle {k : ℕ} (w : Fin k → ℝ) : Set (Space k) :=
+  {x | ∀ i, |x i| ≤ w i}
+
+/-- Infimum of summed face areas over finite opaque rectangular families. -/
+noncomputable def rectangleInf {m : ℕ} (K : Set (Space (m+2))) : ℝ≥0∞ :=
+  sInf {z | ∃ (ι : Type) (_ : Fintype ι) (F : ι → Set (Space (m+2))),
+    BlocksLines K (⋃ i, F i) ∧
+    (∀ i, ∃ (f : Space (m+1) → Space (m+2)) (w : Fin (m+1) → ℝ),
+      Isometry f ∧ F i = f '' coordinateRectangle w) ∧
+    ∑ i, hmeasure (m+1) (F i) = z}
+
 /-- Ellipsoid with axial center and equal horizontal semiaxes, parametrized by a unit ball. -/
 def coneAxialEllipsoid (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (r h d : ℝ) : Set (E × ℝ) :=
@@ -266,6 +278,31 @@ theorem conditional_sharp_lower (Ω : ℕ → Type*) [∀ m, MeasurableSpace (Ω
     (hsections : ∀ (m : ℕ) (K B : Set (Space (m+2))) (a : Fin (m+2) → ℝ),
       FullBody K → JohnAxes K a → Rectifiable (m+1) B → BlocksLines K B →
       hmeasure (m+1) B ≠ ∞ → Nonempty (SliceData (Ω m) (μ m) K B a)) : SharpLowerClaim := by
+  sorry
+
+/-- Any rectifiable barrier strictly below a cost ceiling admits a finite rectangular all-line competitor below that same ceiling. -/
+theorem finite_rectangular_approximation {m : ℕ} {K B : Set (Space (m+2))}
+    (hK : IsCompact K) (hB : Rectifiable (m+1) B) (hblock : BlocksLines K B)
+    {b : ℝ≥0∞} (hb : hmeasure (m+1) B < b) :
+    ∃ (ι : Type) (_ : Fintype ι) (F : ι → Set (Space (m+2))), BlocksLines K (⋃ i, F i) ∧
+      (∀ i, ∃ (f : Space (m+1) → Space (m+2)) (w : Fin (m+1) → ℝ),
+        Isometry f ∧ F i = f '' coordinateRectangle w) ∧ (∑ i, hmeasure (m+1) (F i)) < b := by
+  sorry
+
+/-- For compact targets the infimum of summed finite rectangular costs equals the unrestricted Hausdorff barrier infimum. -/
+theorem finite_rectangle_infimum {m : ℕ} {K : Set (Space (m+2))}
+    (hK : IsCompact K) : rectangleInf K = barrierInf K := by
+  sorry
+
+/-- The unrestricted Hausdorff barrier infimum of the unit equilateral triangle is at least 1.500166. -/
+theorem unit_equilateral_bound :
+    ENNReal.ofReal (3/2 + 166/10^6) ≤ barrierInf (convexHull ℝ
+      ({WithLp.toLp 2 ![0,0], WithLp.toLp 2 ![1,0],
+        WithLp.toLp 2 ![1/2,Real.sqrt 3/2]} : Set (Space 2))) := by
+  sorry
+
+/-- One planar width estimate implies the quantitative lower bound in every dimension. -/
+theorem sharp_lower_from_planar_width (hplane : PlanarWidthEstimate (1 / 10^700)) : SharpLowerClaim := by
   sorry
 
 /-- For every positive ordered list of axes, an actual full-dimensional cone with those John semiaxes attains the asserted order of upper excess. -/

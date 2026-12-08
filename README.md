@@ -3,12 +3,14 @@
 How far above half the surface area must a barrier lie if it meets every line through a given convex body? The manuscript proposes a lower bound in every dimension. For a body with ordered John semiaxes $a_1\ge\cdots\ge a_n>0$, the proposed additive scale is
 $$F(a)=\left(\prod_{i=1}^{n-2}a_i\right)\frac{a_n^2}{a_{n-1}}.$$
 
-The Lean source now gives an explicit cone for **every prescribed axis list**, proves its ellipsoid has maximal volume among all inscribed ellipsoids, and bounds the cone's barrier infimum by half its surface area plus $C_n F(a)$. The manuscript reduces the unrestricted lower bound to planar estimates and finite flat faces. The Lean lower bound remains conditional. The manuscript and Lean files are research drafts. [Manuscript](paper/sharp-jones-gap.md) · [Finite-face reduction](paper/polyhedral-reduction.md) · [Literature](paper/literature.md) · [Proof coverage](formalization.md)
-
-## Compared declarations
+The Lean source gives an affine cone with the prescribed John axes and an upper excess of order $F(a)$. For the lower bound it reduces every dimension and every rectifiable competitor to one explicit planar width inequality. That inequality for all planar convex bodies remains a proof obligation. The draft also gives an exact finite-rectangle reduction for compact targets and transfers Tanaka’s equilateral estimate to the unrestricted Hausdorff infimum. [Statement fidelity](formalization.md) · [Manuscript](paper/sharp-jones-gap.md)
 
 | Declaration in `OpaqueSets.Palomar` | Statement |
 |---|---|
+| `finite_rectangular_approximation` | Any strictly larger cost ceiling permits a finite family of rectangular faces that meets every target line. |
+| `finite_rectangle_infimum` | The infimum of summed rectangular costs equals the unrestricted infimum. |
+| `unit_equilateral_bound` | The unrestricted infimum for the unit equilateral triangle is at least $1.500166$, using Toru Tanaka’s estimate. |
+| `sharp_lower_from_planar_width` | The planar width inequality implies the general John-axis lower bound. |
 | `matching_cone` | For every dimension $n\ge2$ and every positive ordered axis list, an affine cone has those John axes and the required upper bound. |
 | `conditional_sharp_lower` | A quantitative planar width estimate and the listed slicing data give the stated lower bound for every body and barrier. |
 | `conditional_fixed_body_gap` | Strict planar gaps for each full body and averaged rectifiable slicing give one positive gap for all barriers of a fixed body. |
@@ -20,4 +22,4 @@ The Lean source now gives an explicit cone for **every prescribed axis list**, p
 | `ellipsoid_section` | Each nonempty affine section of an ellipsoid is a translate of a scaled central section, including tangencies. |
 | `coordinate_minor_moment` | An orthogonally invariant probability law on orthonormal two-frames exists, and each squared coordinate minor has mean $1/\binom n2$. |
 
-The independent statement file imports Mathlib. Its ten deliberate holes define the comparison targets. The solution and its local imports contain proof scripts for all ten declarations. Static checks covered signatures, shared definitions, dependency pins and metadata. Lean and Palomar Comparator have not been run. [Challenge](Challenge.lean) · [Solution](Solution.lean) · [Comparator](comparator.json) · [Metadata](formalization.yaml)
+The independent statement file imports Mathlib. Its deliberate holes define the comparison targets. The solution and its local imports contain proof scripts for all compared declarations. Static checks covered signatures, shared definitions, dependency pins and metadata. Lean and Palomar Comparator have not been run. [Challenge](Challenge.lean) · [Solution](Solution.lean) · [Comparator](comparator.json) · [Metadata](formalization.yaml)
