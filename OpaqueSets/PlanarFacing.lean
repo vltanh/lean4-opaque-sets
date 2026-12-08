@@ -131,7 +131,7 @@ private theorem sine_angle_separation (x y θ : ℝ) :
   rw [he,Real.sin_add]
   calc
     _ ≤ |Real.sin (x-θ) * Real.cos (θ-y)| + |Real.cos (x-θ) * Real.sin (θ-y)| :=
-      abs_add_le .. 
+      abs_add_le ..
     _ ≤ |Real.sin (x-θ)| + |Real.sin (θ-y)| := by
       rw [abs_mul,abs_mul]
       exact add_le_add (mul_le_of_le_one_right (abs_nonneg _) (Real.abs_cos_le_one _))
