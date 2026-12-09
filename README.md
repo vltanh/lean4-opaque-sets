@@ -48,7 +48,9 @@ def BlocksLines {V : Type*} [AddCommGroup V] [Module ℝ V] (K B : Set V) : Prop
 
 ## Proof outline
 
-A finite family of support contacts in a normalized planar body yields either a nearby inscribed triangle or four separated neighborhoods. The triangle case transports an equilateral bound by an affine map. In the four-contact case, projected length spent outside the body or counted in overlapping projections forces a surplus. The line-space Jacobian carries the normalized estimate to an arbitrary body, with a factor determined by its minimum width and diameter.
+A finite family of support contacts in a normalized planar body yields either a nearby inscribed triangle or four separated neighborhoods. The triangle case transports an equilateral bound by an affine map. In the four-contact case, projected length spent outside the body or counted in overlapping projections forces a surplus.
+
+For `planar_width_bound`, Lean first treats a segment barrier for an inner polygon. Opacity makes the sum of projected barrier segment lengths minus half the sum of projected lengths of the polygon's boundary pieces nonnegative in every direction. Lean integrates this difference over the unit disk of normal vectors and changes variables using the absolute determinant of the adjoint of the affine map's linear part. The estimate passes to the full body through inner polygons that contain scaled copies of the body with scale tending to one. The affine transport factor is at least $w^2/(8D)$.
 
 In higher dimensions, thin prisms and compactness of the space of lines meeting the target reduce the barrier infimum to finite rectangular families. Haar averaging of flat-face slices and approximation from inside by polytopes apply the planar estimate to the ambient body. The two shortest John axes control the diameters of slices and the squared projection minor supplies the rotational average. The matching construction uses the lateral surface of a cone and the maximal-volume inscribed ellipsoid of its affine image.
 

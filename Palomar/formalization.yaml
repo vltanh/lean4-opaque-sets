@@ -19,9 +19,20 @@ classification:
 sources:
   - title: A sharp shape-dependent Jones bound for opaque barriers
     authors: [The-Anh Vu-Le]
-    type: original-proof
-    relationship: other
+    type: paper
+    relationship: formalizes
     location: docs/paper/main.pdf
+    note: >-
+      The manuscript's own contribution is the shape-dependent Jones lower bound
+      in terms of the John semiaxes and the cone construction that matches its order.
+  - title: Planar Opaque Set Lower Bounds for Unit Square, Unit Disk, and Equilateral Triangle
+    authors: [Toru Tanaka]
+    relationship: adapts
+    location: https://delphi.science/r/palomar/PALOMAR-2026-12-05-000065
+    note: >-
+      Theorem 4 gives the lower bound 1.500166 for the unit equilateral triangle.
+      The declaration unit_equilateral_bound carries this bound over to rectifiable
+      barriers costed by the one-dimensional Hausdorff measure of the barrier set.
   - title: Stability for barriers of n-dimensional convex bodies with surface area close to Jones' bound
     authors: [Markus Kiderlen]
     type: preprint
