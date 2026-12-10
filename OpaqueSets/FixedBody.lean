@@ -57,7 +57,7 @@ theorem fixedBodyGap_of_coarea {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
       by_cases hyU : y ∈ U
       · rw [Set.indicator_of_mem hyU]
         have hnear := hcenter ω y hyU
-        rcases hy with hempty | ⟨hbody, hrect, hfinite, hd⟩
+        rcases hy with ⟨hempty, _⟩ | ⟨hbody, hrect, hfinite, hd⟩
         · have hin : (0 : Space 2) ∈ (chart ω y) ⁻¹' K :=
             hinner (Metric.mem_closedBall.mpr (le_trans hnear (by linarith)))
           simp only [hempty, Set.mem_empty_iff_false] at hin
@@ -72,7 +72,7 @@ theorem fixedBodyGap_of_coarea {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
             nlinarith only [h₁, h₂]
           exact hsmall.trans (hplanar _ _ hbody hrect hfinite (blocksLines_section hb _))
       · rw [Set.indicator_of_notMem hyU]
-        rcases hy with hempty | ⟨hbody, hrect, hfinite, hd⟩
+        rcases hy with ⟨hempty, _⟩ | ⟨hbody, hrect, hfinite, hd⟩
         · have hnon : 0 ≤ (hmeasure 1).real ((chart ω y) ⁻¹' B) := ENNReal.toReal_nonneg
           simpa [sectionExcess, hempty] using hnon
         · exact le_trans (by positivity) (hplanar _ _ hbody hrect hfinite (blocksLines_section hb _))

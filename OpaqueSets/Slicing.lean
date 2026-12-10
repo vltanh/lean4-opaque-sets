@@ -61,7 +61,7 @@ theorem competitorGap_of_slices {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     have hpoint : ∀ᵐ y ∂(volume : Measure (Space m)),
         (A * D.minor ω) * D.profile ω y ≤ sectionExcess K B (D.chart ω y) := by
       filter_upwards [hsec] with y hy
-      rcases hy with ⟨hL, hr⟩ | ⟨hbody, hrect, hfin, hd, hw, hz⟩
+      rcases hy with ⟨hL, hr, _⟩ | ⟨hbody, hrect, hfin, hd, hw, hz⟩
       · have hnonneg : 0 ≤ (hmeasure 1).real ((D.chart ω y) ⁻¹' B) :=
           ENNReal.toReal_nonneg
         simpa [sectionExcess, hL, hr] using hnonneg

@@ -132,7 +132,7 @@ structure SliceData {m : ℕ} (Ω : Type*) [MeasurableSpace Ω] (μ : Measure Ω
   sections : ∀ᵐ ω ∂μ, ∀ᵐ y ∂(volume : Measure (Space m)),
     let L := (chart ω y) ⁻¹' K
     let T := (chart ω y) ⁻¹' B
-    (L = ∅ ∧ profile ω y = 0) ∨
+    (L = ∅ ∧ profile ω y = 0 ∧ hmeasure 1 T ≠ ⊤) ∨
       (FullBody L ∧ Rectifiable 1 T ∧ hmeasure 1 T ≠ ⊤ ∧ 0 < Metric.diam L ∧
        4 * (shortest a)^2 * profile ω y ≤ (planeWidth L)^2 ∧
        Metric.diam L * minor ω ≤ 2 * ((m : ℝ) + 2) * penultimate a)
@@ -155,7 +155,8 @@ structure FixedBodyCoarea {m : ℕ} {Ω : Type*} [MeasurableSpace Ω]
   regular : ∀ᵐ ω ∂μ, ∀ᵐ y ∂(volume : Measure (Space m)),
     let L := (chart ω y) ⁻¹' K
     let T := (chart ω y) ⁻¹' B
-    L = ∅ ∨ (FullBody L ∧ Rectifiable 1 T ∧ hmeasure 1 T ≠ ⊤ ∧ 0 < Metric.diam L)
+    (L = ∅ ∧ hmeasure 1 T ≠ ⊤) ∨
+      (FullBody L ∧ Rectifiable 1 T ∧ hmeasure 1 T ≠ ⊤ ∧ 0 < Metric.diam L)
   inner_integrable : ∀ᵐ ω ∂μ, Integrable (fun y => sectionExcess K B (chart ω y))
   outer_integrable : Integrable (fun ω => ∫ y, sectionExcess K B (chart ω y)) μ
   coarea : (∫ ω, (∫ y, sectionExcess K B (chart ω y)) ∂μ) =

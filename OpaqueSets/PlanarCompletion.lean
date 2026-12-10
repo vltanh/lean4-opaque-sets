@@ -443,7 +443,7 @@ theorem competitor_gap_of_central_sections {m : ℕ} {Ω : Type*} [MeasurableSpa
         U.indicator (fun _ => t) y ≤ sectionExcess K B (chart ω y) := by
       filter_upwards [hreg] with y hy
       let e := chart ω y
-      rcases hy with hempty | ⟨hbody,hrect,hfinite,_⟩
+      rcases hy with ⟨hempty,_⟩ | ⟨hbody,hrect,hfinite,_⟩
       · have hmiss : y ∉ U := by
           intro hyU
           have hd : dist (e 0) c ≤ r/2 := (hcenter ω y).trans (by

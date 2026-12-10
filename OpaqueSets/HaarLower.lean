@@ -86,8 +86,8 @@ noncomputable def haarSliceData {m : ℕ} {K B : Set (Space (m+2))} {a : Fin (m+
     filter_upwards [F.regular,G.width,G.diameter] with Q hreg hwidth hdiam
     filter_upwards [hreg,hwidth,hdiam] with y hy hw hd
     have hs := width_profile_bound (norm_nonneg _) hshort.le hw
-    rcases hy with hempty | ⟨hbody,hr,hfinite,hpos⟩
-    · refine Or.inl ⟨hempty, le_antisymm ?_ (profile_nonnegative (norm_nonneg _))⟩
+    rcases hy with ⟨hempty,hfinite⟩ | ⟨hbody,hr,hfinite,hpos⟩
+    · refine Or.inl ⟨hempty, le_antisymm ?_ (profile_nonnegative (norm_nonneg _)), hfinite⟩
       apply nonpos_of_mul_nonpos_right (a := 4*(shortest a)^2) _ (by positivity)
       simpa only [hempty,empty_plane_width,zero_pow (by decide : 2 ≠ 0)] using hs
     · exact Or.inr ⟨hbody,hr,hfinite,hpos,hs,hd hbody⟩

@@ -16,4 +16,6 @@
 | Ellipsoid sections and the rotational minor average | `ellipsoid_section`, `coordinate_minor_moment` |
 | Strict gaps | `fixed_body_gap`, `planar_gap` |
 
+`SliceData` and `FixedBodyCoarea` require finite barrier-section length for almost every direction and almost every offset, including planes that miss the target. On those planes the target section has zero perimeter, so the coarea integrand equals the barrier-section length. [Shared definitions](../OpaqueSets/Defs.lean)
+
 The quantitative Lean route uses flat-face coarea and inner polytopes. The manuscript presents rectifiable coarea directly and derives the finite-face route in its appendix. Its equilateral input is Izumi's published bound, which suffices for the displayed universal constant. The Lean route uses Tanaka's stronger $1.500166$ estimate. The ball and ellipsoid refinements use a disk-specific constant. [Manuscript](paper/main.pdf) · [Supplement](paper/ellipsoids.md)

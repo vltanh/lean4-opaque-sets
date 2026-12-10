@@ -76,7 +76,7 @@ noncomputable def finite_polytope_coarea {m : ℕ} (V : Finset (Space (m+2)))
   · filter_upwards [hrB] with Q h
     filter_upwards [haarPlane_section_frontier_ae hP c U Q,h.1] with y hy hf
     rcases hy.2 with h0 | ⟨hb,hd⟩
-    · exact Or.inl h0
+    · exact Or.inl ⟨h0,hf⟩
     · exact Or.inr ⟨hb,rectifiable_rectangle_plane_section F hF (e Q y) hf,hf,hd⟩
   · filter_upwards [hrB,hrP] with Q hb hp
     exact (hb.2.sub (hp.2.div_const 2)).congr (hex Q).symm
